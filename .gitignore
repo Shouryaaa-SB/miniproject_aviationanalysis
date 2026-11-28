@@ -1,0 +1,62 @@
+# Node / Frontend
+node_modules/
+dist/
+dist-ssr/
+*.local
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Machine-specific local script
+build_frontend.bat
+
+# Python / Virtual Environments / Caches
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Raw Kaggle Dataset & Offline Intermediate Splits (Excluded from Git)
+# Note: airlines.csv, airports.csv, completed_flights.parquet, saved_models/,
+# and runtime lookups/ are kept so the web app runs cleanly out of the box.
+backend/data/raw/flights.csv
+backend/data/raw/*.zip
+backend/data/processed/train.parquet
+backend/data/processed/val.parquet
+backend/data/processed/test.parquet
+backend/data/processed/train_features.parquet
+backend/data/processed/val_features.parquet
+backend/data/processed/test_features.parquet
+backend/data/processed/train_targets.parquet
+backend/data/processed/val_targets.parquet
+backend/data/processed/test_targets.parquet
+backend/data/processed/cancellations.parquet
+backend/data/processed/diverted.parquet
+backend/data/processed/lookups/*_daily_history.parquet
+
+# Historical scratch scripts
+backend/scratch/
+
+# Secrets & Private Credentials
+.env.local
+.env.*.local
+.env.production
+*.pem
+*.key
+kaggle.json
+secrets.json
+
+# IDE & OS
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
