@@ -45,10 +45,14 @@ backend/data/processed/lookups/*_daily_history.parquet
 # Historical scratch scripts
 backend/scratch/
 
-# Secrets & Private Credentials
+# Secrets & Local Env Configuration
+.env
+backend/.env
 .env.local
 .env.*.local
 .env.production
+!.env.example
+!backend/.env.example
 *.pem
 *.key
 kaggle.json

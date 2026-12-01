@@ -65,8 +65,9 @@ class ModelManager:
         self.dot_to_iata: Dict[str, str] = {}
         self.iata_to_dot: Dict[str, str] = {}
 
-        # Real 2015 aggregated analytics tables (built lazily once from completed_flights.parquet)
+        # Real 2015 aggregated analytics tables (loaded from precomputed lookups/ or built lazily once)
         self._aggregates_loaded: bool = False
+        self.aggregates_source: str = "unloaded"
         self.monthly_airline_agg: Optional[pd.DataFrame] = None
         self.hourly_airline_agg: Optional[pd.DataFrame] = None
         self.airport_dep_hourly: Optional[pd.DataFrame] = None
@@ -156,20 +157,47 @@ class ModelManager:
             f"Thresholds (raw={self.raw_threshold:.3f}, cal={self.calibrated_threshold:.4f})"
         )
 
-    def ensure_aggregates(self):
+    AGGREGATE_LOOKUP_FILES = {
+        "monthly_airline_agg": "monthly_airline_agg.parquet",
+        "hourly_airline_agg": "hourly_airline_agg.parquet",
+        "airport_dep_hourly": "airport_dep_hourly.parquet",
+        "airport_arr_hourly": "airport_arr_hourly.parquet",
+    }
+
+    def _load_precomputed_aggregates(self, lookups_dir: Path = LOOKUPS_DIR) -> bool:
         """
-        Lazily aggregates real 2015 monthly, carrier, and airport hourly statistics
-        from completed_flights.parquet once per process (~1.2s).
+        Load precomputed lightweight 2015 aggregate tables from lookups/ without
+        scanning completed_flights.parquet. Returns True on complete success.
+        """
+        paths = {attr: lookups_dir / fname for attr, fname in self.AGGREGATE_LOOKUP_FILES.items()}
+        if not all(p.exists() for p in paths.values()):
+            return False
+
+        loaded: Dict[str, pd.DataFrame] = {}
+        try:
+            for attr, p in paths.items():
+                loaded[attr] = pd.read_parquet(p)
+        except Exception as exc:
+            logger.warning(f"Failed loading precomputed aggregate lookups ({exc}); falling back to full scan.")
+            return False
+
+        for attr, df in loaded.items():
+            setattr(self, attr, df)
+        self.aggregates_source = "precomputed_lookups"
+        self._aggregates_loaded = True
+        logger.info("ModelManager: loaded precomputed 2015 aggregates from lookups/ (skipped full Parquet scan).")
+        return True
+
+    def _build_aggregates_from_completed(self, comp_path: Path) -> bool:
+        """
+        Fallback aggregation from full completed_flights.parquet (~5.71M rows).
         Normalizes Q4 5-digit DOT airport IDs to 3-letter IATA codes AFTER groupby.
         """
-        if self._aggregates_loaded:
-            return
-
-        comp_path = DATA_PROCESSED_DIR / "completed_flights.parquet"
         if not comp_path.exists():
             logger.warning("completed_flights.parquet not found; historical aggregates unavailable.")
+            self.aggregates_source = "unavailable"
             self._aggregates_loaded = True
-            return
+            return False
 
         try:
             cf = pd.read_parquet(
@@ -236,11 +264,54 @@ class ModelManager:
                 .reset_index()
             )
 
+            self.aggregates_source = "completed_flights_fallback"
             self._aggregates_loaded = True
-            logger.info("ModelManager: real 2015 aggregates built successfully from completed_flights.parquet.")
+            logger.info("ModelManager: real 2015 aggregates built successfully from completed_flights.parquet fallback.")
+            return True
         except Exception as exc:
             logger.error(f"Failed to aggregate completed_flights.parquet: {exc}")
+            self.aggregates_source = "unavailable"
             self._aggregates_loaded = True
+            return False
+
+    def ensure_aggregates(self):
+        """
+        Ensures 2015 monthly, carrier, and airport hourly aggregate tables are loaded once
+        per process, preferring lightweight precomputed lookups/ tables and falling back
+        to completed_flights.parquet only when precomputed tables are unavailable.
+        """
+        if self._aggregates_loaded:
+            return
+        if self._load_precomputed_aggregates(LOOKUPS_DIR):
+            return
+        self._build_aggregates_from_completed(DATA_PROCESSED_DIR / "completed_flights.parquet")
+
+
+def precompute_aggregate_lookups(
+    comp_path: Path = DATA_PROCESSED_DIR / "completed_flights.parquet",
+    lookups_dir: Path = LOOKUPS_DIR,
+) -> Dict[str, Path]:
+    """
+    Generate the 4 compact aggregate Parquet files from completed_flights.parquet
+    into lookups_dir so production servers avoid scanning 5.71M rows in RAM.
+    """
+    mm = ModelManager()
+    dot_map_path = lookups_dir / "dot_to_iata.json"
+    if dot_map_path.exists():
+        with open(dot_map_path, "r", encoding="utf-8") as f:
+            mm.dot_to_iata = json.load(f)
+
+    if not mm._build_aggregates_from_completed(comp_path):
+        raise RuntimeError(f"Could not compute aggregates from {comp_path}")
+
+    lookups_dir.mkdir(parents=True, exist_ok=True)
+    written: Dict[str, Path] = {}
+    for attr, fname in ModelManager.AGGREGATE_LOOKUP_FILES.items():
+        df = getattr(mm, attr)
+        out_path = lookups_dir / fname
+        df.to_parquet(out_path, index=False, engine="pyarrow", compression="snappy")
+        written[attr] = out_path
+    return written
 
 
 # Global singleton instance

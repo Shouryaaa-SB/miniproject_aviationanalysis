@@ -18,11 +18,24 @@ function readStoredBaseUrl(): string {
   return DEFAULT_API_BASE_URL;
 }
 
+export const API_TIMEOUT_MS = 65000;
+
 const client = axios.create({
   baseURL: readStoredBaseUrl(),
-  timeout: 10000,
+  timeout: API_TIMEOUT_MS,
   headers: { 'Content-Type': 'application/json' },
 });
+
+function isLocalApiUrl(url: string): boolean {
+  return /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?(\/|$)/i.test(url.trim());
+}
+
+function shouldRetryColdStart(err: any, baseUrl: string): boolean {
+  const status = err?.response?.status;
+  if (status === 502 || status === 503 || status === 504) return true;
+  if (!isLocalApiUrl(baseUrl) && (!err?.response || err?.code === 'ECONNABORTED')) return true;
+  return false;
+}
 
 client.interceptors.response.use(
   (res) => res,
@@ -58,8 +71,22 @@ export function resetApiBaseUrl(): string {
 }
 
 export const api = {
-  health: (): Promise<HealthResponse> =>
-    client.get('/health').then(r => r.data),
+  health: async (): Promise<HealthResponse> => {
+    const baseUrl = getApiBaseUrl();
+    const maxAttempts = 3;
+    for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+      try {
+        const res = await client.get('/health');
+        return res.data;
+      } catch (err) {
+        if (attempt === maxAttempts || !shouldRetryColdStart(err, baseUrl)) {
+          throw err;
+        }
+        await new Promise(resolve => setTimeout(resolve, 3000));
+      }
+    }
+    throw new Error('Backend health check failed');
+  },
 
   getMetadata: (): Promise<MetadataResponse> =>
     client.get('/metadata').then(r => r.data),

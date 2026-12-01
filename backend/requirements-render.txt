@@ -1,0 +1,22 @@
+# ============================================================
+# Project 131 — Render Production Runtime Dependencies
+# Slimmed requirements verified for Python 3.14.8 on Linux x86_64
+# (Excludes offline EDA, training, notebook, and test packages)
+# ============================================================
+
+# --- Web Framework ---
+fastapi>=0.115.5,<1.0.0          # Verified with 0.165.0
+uvicorn[standard]>=0.32.1,<1.0.0 # Verified with 0.54.0
+
+# --- Core Data & ML Inference ---
+pandas==3.0.6                    # Matches saved model/lookup serialization
+numpy==2.5.3                     # Matches saved model/lookup serialization
+scikit-learn>=1.5.0              # Verified with 1.9.1 (OrdinalEncoder in .pkl)
+lightgbm>=4.5.0                  # Verified with 4.7.0 (Classifier & Regressor)
+scipy>=1.14.0                    # Required by scikit-learn / LightGBM (1.18.1)
+joblib>=1.4.0                    # Required by scikit-learn (1.6.0)
+pyarrow>=17.0.0                  # Parquet reader for lookups & aggregates (26.0.1)
+
+# --- API Validation & Configuration ---
+pydantic>=2.9.0                  # Verified with 2.14.4
+python-dotenv>=1.0.0             # Optional local .env loading (verified 1.2.4)

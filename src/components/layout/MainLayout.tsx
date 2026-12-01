@@ -28,8 +28,12 @@ export function MainLayout({ isDemo, checking, onRetry }: MainLayoutProps) {
             fontFamily: 'Space Grotesk',
             fontWeight: 500,
           }}>
-            <span style={{ fontWeight: 700 }}>DEMO MODE</span>
-            <span style={{ opacity: 0.7 }}>— Backend not connected. All data shown is simulated for demonstration purposes and does not represent real ML predictions.</span>
+            <span style={{ fontWeight: 700 }}>{checking ? 'CONNECTING' : 'DEMO MODE'}</span>
+            <span style={{ opacity: 0.7 }}>
+              {checking
+                ? '— Checking backend API availability (hosted free-tier instances may take ~30–60s to wake up)...'
+                : '— Backend not connected. All data shown is simulated for demonstration purposes and does not represent real ML predictions.'}
+            </span>
           </div>
         )}
         <main style={{ flex: 1, overflow: 'auto', padding: 20 }}>

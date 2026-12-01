@@ -128,7 +128,7 @@ export function Topbar({ isDemo, onRetry, checking }: TopbarProps) {
         }}
       >
         <RefreshCw size={11} style={{ animation: checking ? 'radar-rotate 1s linear infinite' : 'none' }} />
-        {isDemo ? 'Demo Mode' : 'API Connected'}
+        {checking && isDemo ? 'Connecting...' : (isDemo ? 'Demo Mode' : 'API Connected')}
       </button>
 
       {/* Notifications */}

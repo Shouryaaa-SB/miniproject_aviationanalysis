@@ -8,13 +8,43 @@ Run with:
     uvicorn main:app --reload --host 0.0.0.0 --port 8000
 """
 
+import os
 import logging
 from contextlib import asynccontextmanager
+from typing import List
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+try:
+    from dotenv import load_dotenv
+    load_dotenv()
+except ImportError:
+    pass
+
 from src.api.dependencies import get_model_manager
 from src.api.routes import api_router
+
+DEFAULT_DEV_ORIGINS: List[str] = [
+    "http://localhost:5173",
+    "http://127.0.0.1:5173",
+    "http://localhost:3000",
+    "http://127.0.0.1:3000",
+]
+
+
+def get_cors_origins() -> List[str]:
+    """
+    Build allowed CORS origins for local development and deployed frontends.
+    Reads comma-separated CORS_ORIGINS (and optional FRONTEND_URL) from env.
+    """
+    origins = list(DEFAULT_DEV_ORIGINS)
+    raw_extra = os.getenv("CORS_ORIGINS", "")
+    frontend_url = os.getenv("FRONTEND_URL", "")
+    for item in [*raw_extra.split(","), frontend_url]:
+        cleaned = item.strip().rstrip("/")
+        if cleaned and cleaned not in origins:
+            origins.append(cleaned)
+    return origins
 
 # Configure logging
 logging.basicConfig(
@@ -51,16 +81,12 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
-# CORS configuration for local React + Vite development servers
+# CORS configuration for local Vite dev servers and deployed frontends (CORS_ORIGINS)
+allowed_origins = get_cors_origins()
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[
-        "http://localhost:5173",
-        "http://127.0.0.1:5173",
-        "http://localhost:3000",
-        "http://127.0.0.1:3000",
-    ],
-    allow_credentials=True,
+    allow_origins=allowed_origins,
+    allow_credentials="*" not in allowed_origins,
     allow_methods=["*"],
     allow_headers=["*"],
 )
