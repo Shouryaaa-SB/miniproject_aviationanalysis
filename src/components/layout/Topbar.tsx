@@ -24,7 +24,7 @@ interface TopbarProps {
 export function Topbar({ isDemo, onRetry, checking }: TopbarProps) {
   const location = useLocation();
   const navigate = useNavigate();
-  const title = PAGE_TITLES[location.pathname] || 'Project 131';
+  const title = PAGE_TITLES[location.pathname] || 'FlightSense';
   const [now, setNow] = useState(new Date());
   const [search, setSearch] = useState('');
   const [alertsOpen, setAlertsOpen] = useState(false);
@@ -66,19 +66,21 @@ export function Topbar({ isDemo, onRetry, checking }: TopbarProps) {
       borderBottom: '1px solid var(--border)',
       display: 'flex',
       alignItems: 'center',
-      padding: '0 20px',
-      gap: 16,
+      padding: '0 18px',
+      gap: 12,
       flexShrink: 0,
       position: 'relative',
       zIndex: 30,
     }}>
       <h1 style={{
         fontFamily: 'Space Grotesk',
-        fontSize: 15,
+        fontSize: 'var(--fs-topbar-title)',
         fontWeight: 600,
         color: 'var(--text-primary)',
         margin: 0,
         letterSpacing: '-0.01em',
+        whiteSpace: 'nowrap',
+        flexShrink: 0,
       }}>
         {title}
       </h1>
@@ -86,7 +88,7 @@ export function Topbar({ isDemo, onRetry, checking }: TopbarProps) {
       <div style={{ flex: 1 }} />
 
       {/* Search */}
-      <div style={{ position: 'relative', display: 'flex', alignItems: 'center' }}>
+      <div style={{ position: 'relative', display: 'flex', alignItems: 'center', flex: '0 1 295px', minWidth: 190 }}>
         <Search size={14} color="var(--text-secondary)" style={{ position: 'absolute', left: 10 }} />
         <input
           value={search}
@@ -98,10 +100,11 @@ export function Topbar({ isDemo, onRetry, checking }: TopbarProps) {
             background: 'var(--ink)',
             border: '1px solid var(--border)',
             borderRadius: 4,
-            padding: '6px 10px 6px 30px',
-            fontSize: 12,
+            padding: '6px 12px 6px 32px',
+            fontSize: 'var(--fs-input)',
             color: 'var(--text-primary)',
-            width: 240,
+            width: '100%',
+            boxSizing: 'border-box',
             outline: 'none',
             fontFamily: 'Inter',
           }}
@@ -121,7 +124,8 @@ export function Topbar({ isDemo, onRetry, checking }: TopbarProps) {
           borderRadius: 4,
           padding: '4px 10px',
           cursor: 'pointer',
-          fontSize: 11,
+          fontSize: 'var(--fs-meta)',
+          whiteSpace: 'nowrap',
           fontFamily: 'Space Grotesk',
           fontWeight: 600,
           color: isDemo ? 'var(--amber)' : 'var(--trace)',
@@ -157,7 +161,7 @@ export function Topbar({ isDemo, onRetry, checking }: TopbarProps) {
             position: 'absolute',
             right: 0,
             top: 34,
-            width: 310,
+            width: 340,
             background: 'var(--panel)',
             border: '1px solid var(--border)',
             borderRadius: 6,
@@ -169,10 +173,10 @@ export function Topbar({ isDemo, onRetry, checking }: TopbarProps) {
             gap: 8,
           }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid var(--border)', paddingBottom: 6 }}>
-              <span style={{ fontFamily: 'Space Grotesk', fontSize: 11, fontWeight: 700, color: 'var(--text-primary)' }}>
+              <span style={{ fontFamily: 'Space Grotesk', fontSize: 'var(--fs-label)', fontWeight: 700, color: 'var(--text-primary)' }}>
                 OPERATIONAL ALERTS ({isDemo ? 'DEMO' : 'LIVE'})
               </span>
-              <span style={{ fontSize: 10, color: isDemo ? 'var(--amber)' : 'var(--trace)' }}>
+              <span style={{ fontSize: 'var(--fs-meta)', color: isDemo ? 'var(--amber)' : 'var(--trace)' }}>
                 {isDemo ? 'Offline Fallback' : 'Backend Online'}
               </span>
             </div>
@@ -189,18 +193,18 @@ export function Topbar({ isDemo, onRetry, checking }: TopbarProps) {
               >
                 <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                   <AlertTriangle size={12} color={a.congestion_level === 'HIGH' ? 'var(--risk)' : 'var(--amber)'} />
-                  <span style={{ fontFamily: 'Space Grotesk', fontSize: 12, fontWeight: 700, color: 'var(--text-primary)' }}>{a.airport}</span>
-                  <span style={{ fontSize: 11, color: 'var(--text-secondary)' }}>{a.traffic_volume.toLocaleString()} flights</span>
+                  <span style={{ fontFamily: 'Space Grotesk', fontSize: 'var(--fs-body)', fontWeight: 700, color: 'var(--text-primary)' }}>{a.airport}</span>
+                  <span style={{ fontSize: 'var(--fs-meta)', color: 'var(--text-secondary)' }}>{a.traffic_volume.toLocaleString()} flights</span>
                 </div>
-                <span style={{ fontSize: 10, fontFamily: 'Space Grotesk', fontWeight: 700, color: a.congestion_level === 'HIGH' ? 'var(--risk)' : 'var(--amber)' }}>
+                <span style={{ fontSize: 'var(--fs-meta)', fontFamily: 'Space Grotesk', fontWeight: 700, color: a.congestion_level === 'HIGH' ? 'var(--risk)' : 'var(--amber)' }}>
                   {a.congestion_level}
                 </span>
               </button>
             )) : (
-              <div style={{ fontSize: 11, color: 'var(--text-secondary)' }}>No active congestion alerts.</div>
+              <div style={{ fontSize: 'var(--fs-desc)', color: 'var(--text-secondary)' }}>No active congestion alerts.</div>
             )}
 
-            <div style={{ borderTop: '1px solid var(--border)', paddingTop: 6, fontSize: 11, color: 'var(--text-secondary)' }}>
+            <div style={{ borderTop: '1px solid var(--border)', paddingTop: 6, fontSize: 'var(--fs-meta)', color: 'var(--text-secondary)' }}>
               {weatherAlerts.length > 0
                 ? `${weatherAlerts.length} active weather alert(s).`
                 : 'Weather feed: unconfigured in baseline mode.'}
@@ -212,13 +216,13 @@ export function Topbar({ isDemo, onRetry, checking }: TopbarProps) {
       {/* Clock */}
       <div style={{
         fontFamily: 'Space Grotesk',
-        fontSize: 12,
+        fontSize: 'var(--fs-label)',
         color: 'var(--text-secondary)',
         letterSpacing: '0.03em',
-        minWidth: 90,
+        minWidth: 100,
       }}>
         {now.toLocaleTimeString('en-US', { hour12: false })}
-        <div style={{ fontSize: 10, color: 'var(--text-secondary)', opacity: 0.6 }}>
+        <div style={{ fontSize: 'var(--fs-meta)', color: 'var(--text-secondary)', opacity: 0.6 }}>
           {now.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
         </div>
       </div>

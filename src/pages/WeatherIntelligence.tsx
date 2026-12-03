@@ -11,11 +11,11 @@ function WeatherCard({ icon: Icon, label, value, unit, color }: { icon: React.El
   return (
     <div style={{ display: 'flex', flex: 1, flexDirection: 'column', gap: 4, padding: '12px 16px', background: 'var(--glass)', border: '1px solid var(--border)', borderRadius: 6 }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-        <Icon size={13} color={color} />
-        <span style={{ fontFamily: 'Space Grotesk', fontSize: 10, fontWeight: 600, color: 'var(--text-secondary)' }}>{label}</span>
+        <Icon size={14} color={color} />
+        <span style={{ fontFamily: 'Space Grotesk', fontSize: 'var(--fs-label)', fontWeight: 600, color: 'var(--text-secondary)' }}>{label}</span>
       </div>
       <div style={{ fontFamily: 'Space Grotesk', fontSize: 22, fontWeight: 700, color }}>
-        {value}<span style={{ fontSize: 12, fontWeight: 400, marginLeft: 2, color: 'var(--text-secondary)' }}>{unit}</span>
+        {value}<span style={{ fontSize: 'var(--fs-desc)', fontWeight: 400, marginLeft: 3, color: 'var(--text-secondary)' }}>{unit}</span>
       </div>
     </div>
   );
@@ -38,7 +38,7 @@ export function WeatherIntelligence({ isDemo }: { isDemo: boolean }) {
 
   useEffect(() => { load(); }, [isDemo]);
 
-  if (loading) return <Loading />;
+  if (loading) return <Loading label="Loading FlightSense weather telemetry..." />;
   if (error) return <ErrorState message={error} onRetry={load} />;
   if (!data) return null;
 
@@ -47,15 +47,15 @@ export function WeatherIntelligence({ isDemo }: { isDemo: boolean }) {
       <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
         <Panel style={{ padding: 40, textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12 }}>
           <CloudRain size={44} color="#F59E0B" style={{ opacity: 0.8 }} />
-          <div style={{ fontFamily: 'Space Grotesk', fontSize: 16, fontWeight: 700, color: 'var(--text-primary)' }}>
+          <div style={{ fontFamily: 'Space Grotesk', fontSize: 'var(--fs-topbar-title)', fontWeight: 700, color: 'var(--text-primary)' }}>
             LIVE WEATHER TELEMETRY UNAVAILABLE
           </div>
-          <div style={{ fontSize: 13, color: 'var(--text-secondary)', maxWidth: 560, lineHeight: 1.6 }}>
+          <div style={{ fontSize: 'var(--fs-body)', color: 'var(--text-secondary)', maxWidth: 600, lineHeight: 1.6 }}>
             No external live weather feed (e.g., NOAA METAR / Aviation Weather Center API) is currently connected.
-            The system truthfully distinguishes unconfigured external telemetry from zero-valued observations without fabricating synthetic records.
+            FlightSense truthfully distinguishes unconfigured external telemetry from zero-valued observations without fabricating synthetic records.
           </div>
           <div style={{
-            fontSize: 11, fontFamily: 'Space Grotesk', color: 'var(--trace)',
+            fontSize: 'var(--fs-meta)', fontFamily: 'Space Grotesk', color: 'var(--trace)',
             background: 'rgba(34,197,94,0.08)', border: '1px solid rgba(34,197,94,0.3)',
             borderRadius: 4, padding: '4px 12px', marginTop: 4,
           }}>
@@ -89,8 +89,8 @@ export function WeatherIntelligence({ isDemo }: { isDemo: boolean }) {
             background: selected === a ? 'rgba(34,197,94,0.15)' : 'var(--glass)',
             border: `1px solid ${selected === a ? 'rgba(34,197,94,0.5)' : 'var(--border)'}`,
             color: selected === a ? 'var(--trace)' : 'var(--text-secondary)',
-            borderRadius: 4, padding: '5px 12px',
-            fontFamily: 'Space Grotesk', fontSize: 12, fontWeight: 600, cursor: 'pointer',
+            borderRadius: 4, padding: '6px 12px',
+            fontFamily: 'Space Grotesk', fontSize: 'var(--fs-body)', fontWeight: 600, cursor: 'pointer',
           }}>{a}</button>
         ))}
         {isDemo && <span className="demo-badge" style={{ alignSelf: 'center' }}>DEMO DATA</span>}
@@ -109,15 +109,15 @@ export function WeatherIntelligence({ isDemo }: { isDemo: boolean }) {
           <div style={{ padding: 16, display: 'flex', flexDirection: 'column', gap: 12 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
               <div style={{ width: 10, height: 10, borderRadius: '50%', background: conditionColor }} />
-              <span style={{ fontFamily: 'Space Grotesk', fontSize: 15, fontWeight: 600, color: 'var(--text-primary)' }}>{rec.condition}</span>
+              <span style={{ fontFamily: 'Space Grotesk', fontSize: 'var(--fs-card-title)', fontWeight: 600, color: 'var(--text-primary)' }}>{rec.condition}</span>
             </div>
-            <div style={{ fontSize: 12, color: 'var(--text-secondary)' }}>
+            <div style={{ fontSize: 'var(--fs-body)', color: 'var(--text-secondary)' }}>
               Delay risk contribution: <span style={{ color: probabilityToColor(rec.delay_risk_contribution), fontWeight: 600 }}>{(rec.delay_risk_contribution * 100).toFixed(0)}%</span>
             </div>
             <ResponsiveContainer width="100%" height={180}>
               <RadarChart data={radarData} outerRadius={70}>
                 <PolarGrid stroke="var(--border)" />
-                <PolarAngleAxis dataKey="label" tick={{ fontSize: 10, fill: '#64748B', fontFamily: 'Space Grotesk' }} />
+                <PolarAngleAxis dataKey="label" tick={{ fontSize: 12, fill: '#64748B', fontFamily: 'Space Grotesk' }} />
                 <Radar name="Conditions" dataKey="value" stroke={conditionColor} fill={conditionColor} fillOpacity={0.15} strokeWidth={1.5} />
               </RadarChart>
             </ResponsiveContainer>
@@ -130,9 +130,9 @@ export function WeatherIntelligence({ isDemo }: { isDemo: boolean }) {
           <div style={{ padding: '12px 4px 8px' }}>
             <ResponsiveContainer width="100%" height={260}>
               <BarChart data={data.airport_summary} layout="vertical" margin={{ left: 4, right: 20, top: 0, bottom: 0 }}>
-                <XAxis type="number" tick={{ fontSize: 10, fill: '#64748B' }} axisLine={false} tickLine={false} tickFormatter={v => `${(v * 100).toFixed(0)}%`} />
-                <YAxis type="category" dataKey="airport" tick={{ fontSize: 11, fill: '#94A3B8', fontFamily: 'Space Grotesk', fontWeight: 600 }} axisLine={false} tickLine={false} width={30} />
-                <Tooltip formatter={(v: unknown) => [`${((v as number) * 100).toFixed(1)}%`, 'Delay rate']} contentStyle={{ background: 'var(--glass)', border: '1px solid var(--border)', borderRadius: 4, fontSize: 11 }} />
+                <XAxis type="number" tick={{ fontSize: 12, fill: '#64748B' }} axisLine={false} tickLine={false} tickFormatter={v => `${(v * 100).toFixed(0)}%`} />
+                <YAxis type="category" dataKey="airport" tick={{ fontSize: 13, fill: '#94A3B8', fontFamily: 'Space Grotesk', fontWeight: 600 }} axisLine={false} tickLine={false} width={36} />
+                <Tooltip formatter={(v: unknown) => [`${((v as number) * 100).toFixed(1)}%`, 'Delay rate']} contentStyle={{ background: 'var(--glass)', border: '1px solid var(--border)', borderRadius: 4, fontSize: 13 }} />
                 <Bar dataKey="weather_delay_rate" radius={[0, 2, 2, 0]}>
                   {data.airport_summary.map((e, i) => (
                     <Cell key={i} fill={e.weather_delay_rate > 0.25 ? '#EF4444' : e.weather_delay_rate > 0.15 ? '#F59E0B' : '#22C55E'} />
@@ -148,11 +148,11 @@ export function WeatherIntelligence({ isDemo }: { isDemo: boolean }) {
       <Panel>
         <PanelHeader title="AIRPORT WEATHER SUMMARY" />
         <div style={{ overflowX: 'auto' }}>
-          <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 12 }}>
+          <table className="ui-table">
             <thead>
               <tr style={{ borderBottom: '1px solid var(--border)' }}>
                 {['Airport', 'Avg Visibility', 'Avg Wind Speed', 'Total Precipitation', 'Weather Delay Rate'].map(h => (
-                  <th key={h} style={{ padding: '8px 16px', textAlign: 'left', fontFamily: 'Space Grotesk', fontSize: 10, fontWeight: 600, color: 'var(--text-secondary)' }}>{h}</th>
+                  <th key={h} className="ui-th" style={{ padding: '8px 16px' }}>{h}</th>
                 ))}
               </tr>
             </thead>

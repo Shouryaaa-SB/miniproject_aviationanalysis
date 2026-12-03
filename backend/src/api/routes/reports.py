@@ -72,6 +72,6 @@ def get_operational_reports(
         return PlainTextResponse(
             content=buf.getvalue(),
             media_type="text/csv",
-            headers={"Content-Disposition": "attachment; filename=project131_report.csv"},
+            headers={"Content-Disposition": "attachment; filename=flightsense_report.csv"},
         )
     return resp

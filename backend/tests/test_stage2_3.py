@@ -29,6 +29,7 @@ LOOKUPS_DIR = PROCESSED_DIR / "lookups"
 from src.features.pipeline import FEATURE_COLUMNS, TARGET_COLUMNS
 from src.features.historical import add_historical_features, PRIOR_DELAY_RATE, PRIOR_MEAN_DELAY
 from src.preprocessing.leakage_guard import LEAKAGE_COLUMNS
+from conftest import require_dataset_files
 
 
 @pytest.fixture(scope="module")
@@ -42,9 +43,17 @@ def feature_data():
     val_tgt_path = PROCESSED_DIR / "val_targets.parquet"
     test_tgt_path = PROCESSED_DIR / "test_targets.parquet"
 
-    assert train_feat_path.exists(), f"Missing {train_feat_path}"
-    assert val_feat_path.exists(), f"Missing {val_feat_path}"
-    assert test_feat_path.exists(), f"Missing {test_feat_path}"
+    require_dataset_files(
+        [
+            train_feat_path,
+            val_feat_path,
+            test_feat_path,
+            train_tgt_path,
+            val_tgt_path,
+            test_tgt_path,
+        ],
+        "Excluded Stage 2.3 engineered feature/target dataset(s) unavailable",
+    )
 
     train_feat = pd.read_parquet(train_feat_path)
     val_feat = pd.read_parquet(val_feat_path)
@@ -127,8 +136,11 @@ def test_scheduled_speed_properties(feature_data):
 
 def test_historical_statistics_temporal_strictness_train(feature_data):
     """Verify that on January 1, historical stats reflect strictly the neutral prior."""
+    train_path = PROCESSED_DIR / "train.parquet"
+    require_dataset_files([train_path], "Excluded Stage 2.2 chronological split dataset unavailable")
+
     train = feature_data["train_feat"]
-    train_orig = pd.read_parquet(PROCESSED_DIR / "train.parquet", columns=["MONTH", "DAY"])
+    train_orig = pd.read_parquet(train_path, columns=["MONTH", "DAY"])
     jan1_indices = (train_orig["MONTH"] == 1) & (train_orig["DAY"] == 1)
 
     jan1_train = train.loc[jan1_indices]
@@ -163,12 +175,17 @@ def test_unseen_entities_safe_fallback():
     }])
 
     # Load lookups
-    lookups = {
-        "airline": pd.read_parquet(LOOKUPS_DIR / "airline_daily_history.parquet"),
-        "origin": pd.read_parquet(LOOKUPS_DIR / "origin_daily_history.parquet"),
-        "dest": pd.read_parquet(LOOKUPS_DIR / "dest_daily_history.parquet"),
-        "route": pd.read_parquet(LOOKUPS_DIR / "route_daily_history.parquet"),
+    lookup_paths = {
+        "airline": LOOKUPS_DIR / "airline_daily_history.parquet",
+        "origin": LOOKUPS_DIR / "origin_daily_history.parquet",
+        "dest": LOOKUPS_DIR / "dest_daily_history.parquet",
+        "route": LOOKUPS_DIR / "route_daily_history.parquet",
     }
+    require_dataset_files(
+        lookup_paths.values(),
+        "Excluded Stage 2.3 daily historical lookup(s) unavailable",
+    )
+    lookups = {key: pd.read_parquet(path) for key, path in lookup_paths.items()}
 
     result = add_historical_features(dummy_df, lookups)
 
@@ -233,19 +250,28 @@ def test_future_perturbation_invariance():
 
 def test_validation_features_no_future_outcomes():
     """Verify validation records on August 1 only use prior training history (d < Aug 1)."""
-    val_feat = pd.read_parquet(PROCESSED_DIR / "val_features.parquet")
-    val_orig = pd.read_parquet(PROCESSED_DIR / "val.parquet", columns=["MONTH", "DAY"])
+    val_feat_path = PROCESSED_DIR / "val_features.parquet"
+    val_path = PROCESSED_DIR / "val.parquet"
+    train_path = PROCESSED_DIR / "train.parquet"
+    airline_hist_path = LOOKUPS_DIR / "airline_daily_history.parquet"
+    require_dataset_files(
+        [val_feat_path, val_path, train_path, airline_hist_path],
+        "Excluded Stage 2.2/2.3 validation leakage-audit dataset(s) unavailable",
+    )
+
+    val_feat = pd.read_parquet(val_feat_path)
+    val_orig = pd.read_parquet(val_path, columns=["MONTH", "DAY"])
 
     aug1_mask = (val_orig["MONTH"] == 8) & (val_orig["DAY"] == 1)
     aug1_feat = val_feat.loc[aug1_mask]
     assert len(aug1_feat) > 0
 
     # Look up airline history table
-    airline_hist = pd.read_parquet(LOOKUPS_DIR / "airline_daily_history.parquet")
+    airline_hist = pd.read_parquet(airline_hist_path)
     aug1_date = pd.Timestamp("2015-08-01")
 
     # On Aug 1, airline history count must equal total training flights for that airline (Jan-Jul)
-    train_orig = pd.read_parquet(PROCESSED_DIR / "train.parquet", columns=["AIRLINE"])
+    train_orig = pd.read_parquet(train_path, columns=["AIRLINE"])
     train_counts = train_orig["AIRLINE"].value_counts()
 
     for airline_code, expected_train_cnt in train_counts.items():
@@ -259,20 +285,30 @@ def test_validation_features_no_future_outcomes():
 
 def test_test_features_no_future_outcomes():
     """Verify test records on October 1 use strictly Train + Val history (d < Oct 1)."""
-    test_feat = pd.read_parquet(PROCESSED_DIR / "test_features.parquet")
-    test_orig = pd.read_parquet(PROCESSED_DIR / "test.parquet", columns=["MONTH", "DAY"])
+    test_feat_path = PROCESSED_DIR / "test_features.parquet"
+    test_path = PROCESSED_DIR / "test.parquet"
+    train_path = PROCESSED_DIR / "train.parquet"
+    val_path = PROCESSED_DIR / "val.parquet"
+    airline_hist_path = LOOKUPS_DIR / "airline_daily_history.parquet"
+    require_dataset_files(
+        [test_feat_path, test_path, train_path, val_path, airline_hist_path],
+        "Excluded Stage 2.2/2.3 test leakage-audit dataset(s) unavailable",
+    )
+
+    test_feat = pd.read_parquet(test_feat_path)
+    test_orig = pd.read_parquet(test_path, columns=["MONTH", "DAY"])
 
     oct1_mask = (test_orig["MONTH"] == 10) & (test_orig["DAY"] == 1)
     oct1_feat = test_feat.loc[oct1_mask]
     assert len(oct1_feat) > 0
 
     # Look up airline history table on Oct 1
-    airline_hist = pd.read_parquet(LOOKUPS_DIR / "airline_daily_history.parquet")
+    airline_hist = pd.read_parquet(airline_hist_path)
     oct1_date = pd.Timestamp("2015-10-01")
 
     # On Oct 1, airline history count must equal Train + Val total for that airline
-    train_orig = pd.read_parquet(PROCESSED_DIR / "train.parquet", columns=["AIRLINE"])
-    val_orig = pd.read_parquet(PROCESSED_DIR / "val.parquet", columns=["AIRLINE"])
+    train_orig = pd.read_parquet(train_path, columns=["AIRLINE"])
+    val_orig = pd.read_parquet(val_path, columns=["AIRLINE"])
     combined_train_val = pd.concat([train_orig, val_orig])
     expected_counts = combined_train_val["AIRLINE"].value_counts()
 

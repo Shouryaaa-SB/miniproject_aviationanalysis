@@ -12,6 +12,21 @@
   --border: #1e2d45;
   --text-primary: #E2E8F0;
   --text-secondary: #64748B;
+
+  /* Typography scale */
+  --fs-page-title: 21px;
+  --fs-topbar-title: 20px;
+  --fs-section: 15px;
+  --fs-card-title: 16px;
+  --fs-body: 14px;
+  --fs-input: 15px;
+  --fs-label: 13px;
+  --fs-nav: 14px;
+  --fs-table-head: 13px;
+  --fs-table: 14px;
+  --fs-shap-label: 14px;
+  --fs-desc: 13px;
+  --fs-meta: 12px;
 }
 
 * { box-sizing: border-box; }
@@ -21,7 +36,7 @@ body {
   background: var(--ink);
   color: var(--text-primary);
   font-family: 'Inter', sans-serif;
-  font-size: 14px;
+  font-size: var(--fs-body);
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
 }
@@ -56,10 +71,10 @@ h1, h2, h3, h4, h5, h6,
   border: 1px solid rgba(245, 158, 11, 0.4);
   color: var(--amber);
   font-family: 'Space Grotesk', sans-serif;
-  font-size: 11px;
+  font-size: var(--fs-meta);
   font-weight: 600;
   letter-spacing: 0.05em;
-  padding: 2px 8px;
+  padding: 3px 9px;
   border-radius: 3px;
 }
 
@@ -87,7 +102,74 @@ h1, h2, h3, h4, h5, h6,
   background: var(--glass);
   border: 1px solid var(--border);
   border-radius: 4px;
-  padding: 8px 12px;
+  padding: 9px 13px;
   font-family: 'Inter', sans-serif;
-  font-size: 12px;
+  font-size: var(--fs-desc);
+}
+
+/* Shared typography & control utilities */
+.ui-page-title {
+  margin: 0;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: var(--fs-page-title);
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.ui-section-title {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: var(--fs-section);
+  font-weight: 600;
+  color: var(--text-secondary);
+  letter-spacing: 0.04em;
+}
+
+.ui-label {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: var(--fs-label);
+  color: var(--text-secondary);
+  letter-spacing: 0.04em;
+}
+
+.ui-desc {
+  font-size: var(--fs-desc);
+  color: var(--text-secondary);
+}
+
+.ui-meta {
+  font-size: var(--fs-meta);
+  color: var(--text-secondary);
+}
+
+.ui-input,
+.ui-select {
+  background: var(--ink);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 7px 10px;
+  color: var(--text-primary);
+  font-family: 'Inter', sans-serif;
+  font-size: var(--fs-input);
+  outline: none;
+  box-sizing: border-box;
+}
+
+.ui-select {
+  cursor: pointer;
+}
+
+.ui-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--fs-table);
+}
+
+.ui-th {
+  text-align: left;
+  padding: 8px 10px;
+  color: var(--text-secondary);
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: var(--fs-table-head);
+  font-weight: 600;
+  border-bottom: 1px solid var(--border);
 }

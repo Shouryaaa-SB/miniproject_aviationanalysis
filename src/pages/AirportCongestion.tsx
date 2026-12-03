@@ -9,9 +9,9 @@ import type { CongestionResponse } from '../types';
 function StatCard({ label, value, sub }: { label: string; value: string; sub?: string }) {
   return (
     <div style={{ flex: 1, background: 'var(--glass)', border: '1px solid var(--border)', borderRadius: 6, padding: '14px 16px' }}>
-      <div style={{ fontFamily: 'Space Grotesk', fontSize: 10, fontWeight: 600, color: 'var(--text-secondary)', marginBottom: 6 }}>{label}</div>
+      <div style={{ fontFamily: 'Space Grotesk', fontSize: 'var(--fs-label)', fontWeight: 600, color: 'var(--text-secondary)', marginBottom: 6 }}>{label}</div>
       <div style={{ fontFamily: 'Space Grotesk', fontSize: 22, fontWeight: 700, color: 'var(--text-primary)' }}>{value}</div>
-      {sub && <div style={{ fontSize: 11, color: 'var(--text-secondary)', marginTop: 2 }}>{sub}</div>}
+      {sub && <div style={{ fontSize: 'var(--fs-meta)', color: 'var(--text-secondary)', marginTop: 2 }}>{sub}</div>}
     </div>
   );
 }
@@ -46,7 +46,7 @@ export function AirportCongestion({ isDemo }: { isDemo: boolean }) {
 
   useEffect(() => { load(); }, [isDemo, selected]);
 
-  if (loading) return <Loading />;
+  if (loading) return <Loading label="Loading FlightSense congestion analytics..." />;
   if (error) return <ErrorState message={error} onRetry={load} />;
   if (!data) return null;
 
@@ -68,8 +68,8 @@ export function AirportCongestion({ isDemo }: { isDemo: boolean }) {
             background: selected === a ? 'rgba(34,197,94,0.15)' : 'var(--glass)',
             border: `1px solid ${selected === a ? 'rgba(34,197,94,0.5)' : 'var(--border)'}`,
             color: selected === a ? 'var(--trace)' : 'var(--text-secondary)',
-            borderRadius: 4, padding: '5px 12px',
-            fontFamily: 'Space Grotesk', fontSize: 12, fontWeight: 600, cursor: 'pointer',
+            borderRadius: 4, padding: '6px 12px',
+            fontFamily: 'Space Grotesk', fontSize: 'var(--fs-body)', fontWeight: 600, cursor: 'pointer',
           }}>{a}</button>
         ))}
         {!isDemo && extraAirports.length > 0 && (
@@ -79,7 +79,7 @@ export function AirportCongestion({ isDemo }: { isDemo: boolean }) {
             onChange={e => { if (e.target.value) setSelected(e.target.value); }}
             style={{
               background: 'var(--ink)', border: '1px solid var(--border)', borderRadius: 4,
-              padding: '5px 10px', fontSize: 12, color: 'var(--text-primary)', outline: 'none',
+              padding: '6px 10px', fontSize: 'var(--fs-input)', color: 'var(--text-primary)', outline: 'none',
             }}
           >
             <option value="">Other airport ({extraAirports.length})...</option>
@@ -108,14 +108,14 @@ export function AirportCongestion({ isDemo }: { isDemo: boolean }) {
         <div style={{ padding: '12px 4px 8px' }}>
           <ResponsiveContainer width="100%" height={200}>
             <BarChart data={records} margin={{ left: 0, right: 8, top: 4, bottom: 0 }}>
-              <XAxis dataKey="hour" tick={{ fontSize: 9, fill: '#64748B' }} axisLine={false} tickLine={false} tickFormatter={h => `${h}h`} />
-              <YAxis tick={{ fontSize: 9, fill: '#64748B' }} axisLine={false} tickLine={false} width={36} />
+              <XAxis dataKey="hour" tick={{ fontSize: 11, fill: '#64748B' }} axisLine={false} tickLine={false} tickFormatter={h => `${h}h`} />
+              <YAxis tick={{ fontSize: 11, fill: '#64748B' }} axisLine={false} tickLine={false} width={40} />
               <Tooltip
-                contentStyle={{ background: 'var(--glass)', border: '1px solid var(--border)', borderRadius: 4, fontSize: 11 }}
+                contentStyle={{ background: 'var(--glass)', border: '1px solid var(--border)', borderRadius: 4, fontSize: 13 }}
                 formatter={(v: unknown, name: unknown) => [`${v}`, (name as string) === 'departure_count' ? 'Departures' : 'Arrivals']}
                 labelFormatter={l => `Hour ${l}:00`}
               />
-              <Legend wrapperStyle={{ fontSize: 11, fontFamily: 'Space Grotesk' }} />
+              <Legend wrapperStyle={{ fontSize: 12, fontFamily: 'Space Grotesk' }} />
               <Bar dataKey="departure_count" name="Departures" stackId="a" fill="#22C55E" opacity={0.7} radius={[0, 0, 0, 0]}>
                 {records.map((r, i) => (
                   <Cell key={i} fill={congestionColor(r.congestion_level)} opacity={0.75} />
@@ -125,7 +125,7 @@ export function AirportCongestion({ isDemo }: { isDemo: boolean }) {
             </BarChart>
           </ResponsiveContainer>
         </div>
-        <div style={{ display: 'flex', gap: 16, padding: '0 16px 12px', fontSize: 11, color: 'var(--text-secondary)' }}>
+        <div style={{ display: 'flex', gap: 16, padding: '0 16px 12px', fontSize: 'var(--fs-meta)', color: 'var(--text-secondary)' }}>
           <span style={{ display: 'flex', gap: 5, alignItems: 'center' }}><span style={{ width: 8, height: 8, borderRadius: 1, background: '#EF4444', display: 'inline-block' }} />High congestion</span>
           <span style={{ display: 'flex', gap: 5, alignItems: 'center' }}><span style={{ width: 8, height: 8, borderRadius: 1, background: '#F59E0B', display: 'inline-block' }} />Moderate</span>
           <span style={{ display: 'flex', gap: 5, alignItems: 'center' }}><span style={{ width: 8, height: 8, borderRadius: 1, background: '#22C55E', display: 'inline-block' }} />Low</span>
@@ -139,10 +139,10 @@ export function AirportCongestion({ isDemo }: { isDemo: boolean }) {
           <div style={{ padding: '12px 4px 8px' }}>
             <ResponsiveContainer width="100%" height={160}>
               <LineChart data={records} margin={{ left: 0, right: 8, top: 4, bottom: 0 }}>
-                <XAxis dataKey="hour" tick={{ fontSize: 9, fill: '#64748B' }} axisLine={false} tickLine={false} tickFormatter={h => `${h}h`} />
-                <YAxis tick={{ fontSize: 9, fill: '#64748B' }} axisLine={false} tickLine={false} width={36} tickFormatter={v => `${(v * 100).toFixed(0)}%`} />
+                <XAxis dataKey="hour" tick={{ fontSize: 11, fill: '#64748B' }} axisLine={false} tickLine={false} tickFormatter={h => `${h}h`} />
+                <YAxis tick={{ fontSize: 11, fill: '#64748B' }} axisLine={false} tickLine={false} width={40} tickFormatter={v => `${(v * 100).toFixed(0)}%`} />
                 <Tooltip
-                  contentStyle={{ background: 'var(--glass)', border: '1px solid var(--border)', borderRadius: 4, fontSize: 11 }}
+                  contentStyle={{ background: 'var(--glass)', border: '1px solid var(--border)', borderRadius: 4, fontSize: 13 }}
                   formatter={(v: unknown) => [`${((v as number) * 100).toFixed(1)}%`, 'Delay rate']}
                   labelFormatter={l => `Hour ${l}:00`}
                 />
@@ -167,8 +167,8 @@ export function AirportCongestion({ isDemo }: { isDemo: boolean }) {
                   borderBottom: '1px solid var(--border)',
                 }}>
                   <div>
-                    <div style={{ fontFamily: 'Space Grotesk', fontWeight: 700, fontSize: 13, color: 'var(--text-primary)' }}>{r.hour}:00</div>
-                    <div style={{ fontSize: 10, color: 'var(--text-secondary)' }}>{r.total_traffic} total movements</div>
+                    <div style={{ fontFamily: 'Space Grotesk', fontWeight: 700, fontSize: 'var(--fs-body)', color: 'var(--text-primary)' }}>{r.hour}:00</div>
+                    <div style={{ fontSize: 'var(--fs-meta)', color: 'var(--text-secondary)' }}>{r.total_traffic} total movements</div>
                   </div>
                   <RiskBadge level={r.congestion_level} />
                 </div>
@@ -181,11 +181,11 @@ export function AirportCongestion({ isDemo }: { isDemo: boolean }) {
       <Panel>
         <PanelHeader title="ALL AIRPORTS — CONGESTION SUMMARY" />
         <div style={{ overflowX: 'auto' }}>
-          <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 12 }}>
+          <table className="ui-table">
             <thead>
               <tr style={{ borderBottom: '1px solid var(--border)' }}>
                 {['Airport', 'Name', 'Avg Daily Traffic', 'Peak Hour', 'Avg Delay Rate', 'Alerts Today'].map(h => (
-                  <th key={h} style={{ padding: '8px 16px', textAlign: 'left', fontFamily: 'Space Grotesk', fontSize: 10, fontWeight: 600, color: 'var(--text-secondary)' }}>{h}</th>
+                  <th key={h} className="ui-th" style={{ padding: '8px 16px' }}>{h}</th>
                 ))}
               </tr>
             </thead>

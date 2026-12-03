@@ -2,7 +2,8 @@
 setlocal EnableDelayedExpansion
 
 REM ============================================================================
-REM Project 131 - Predictive Aviation Analytics & Flight Delay Mitigation Engine
+REM FlightSense - AI-Powered Aviation Intelligence Platform
+REM Predict Smarter. Fly Better.
 REM Windows Dual-Server Launch Script (FastAPI Port 8000 + Vite Port 5173)
 REM ============================================================================
 
@@ -12,7 +13,7 @@ set "BACKEND_DIR=%ROOT_DIR%\backend"
 set "VENV_PYTHON=%BACKEND_DIR%\.venv\Scripts\python.exe"
 
 echo ============================================================================
-echo   Project 131 - Launching Backend (Port 8000) ^& Frontend (Port 5173)
+echo   FlightSense - Launching Backend (Port 8000) ^& Frontend (Port 5173)
 echo ============================================================================
 echo.
 
@@ -110,14 +111,14 @@ if "%BACKEND_RUNNING%"=="1" (
     echo [SKIP] FastAPI backend is already listening on port 8000 ^(avoiding duplicate^).
 ) else (
     echo [START] Launching FastAPI Backend in new window on http://127.0.0.1:8000 ...
-    start "Project 131 - FastAPI Backend (Port 8000)" /D "%BACKEND_DIR%" cmd /k ".venv\Scripts\python.exe -m uvicorn main:app --host 127.0.0.1 --port 8000"
+    start "FlightSense - FastAPI Backend (Port 8000)" /D "%BACKEND_DIR%" cmd /k ".venv\Scripts\python.exe -m uvicorn main:app --host 127.0.0.1 --port 8000"
 )
 
 if "%FRONTEND_RUNNING%"=="1" (
     echo [SKIP] React Vite dev server is already listening on port 5173 ^(avoiding duplicate^).
 ) else (
     echo [START] Launching React Vite Frontend in new window on http://127.0.0.1:5173 ...
-    start "Project 131 - React Vite Frontend (Port 5173)" /D "%ROOT_DIR%" cmd /k "npm run dev -- --host 127.0.0.1 --port 5173"
+    start "FlightSense - React Vite Frontend (Port 5173)" /D "%ROOT_DIR%" cmd /k "npm run dev -- --host 127.0.0.1 --port 5173"
 )
 
 echo.

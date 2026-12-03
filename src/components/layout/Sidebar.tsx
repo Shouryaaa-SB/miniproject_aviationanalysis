@@ -26,7 +26,7 @@ export function Sidebar({ isDemo, systemOk }: SidebarProps) {
   return (
     <aside
       style={{
-        width: expanded ? 220 : 56,
+        width: expanded ? 242 : 58,
         background: 'var(--glass)',
         borderRight: '1px solid var(--border)',
         display: 'flex',
@@ -67,8 +67,8 @@ export function Sidebar({ isDemo, systemOk }: SidebarProps) {
         </div>
         {expanded && (
           <div style={{ whiteSpace: 'nowrap', overflow: 'hidden' }}>
-            <div style={{ fontFamily: 'Space Grotesk', fontWeight: 700, fontSize: 13, color: 'var(--text-primary)', letterSpacing: '-0.01em' }}>PROJECT 131</div>
-            <div style={{ fontSize: 10, color: 'var(--text-secondary)', marginTop: -1 }}>Aviation Analytics</div>
+            <div style={{ fontFamily: 'Space Grotesk', fontWeight: 700, fontSize: 15, color: 'var(--text-primary)', letterSpacing: '-0.01em' }}>FlightSense</div>
+            <div style={{ fontSize: 'var(--fs-meta)', color: 'var(--text-secondary)', marginTop: 0 }}>Predict Smarter. Fly Better.</div>
           </div>
         )}
       </div>
@@ -99,7 +99,7 @@ export function Sidebar({ isDemo, systemOk }: SidebarProps) {
               <>
                 <Icon size={18} style={{ flexShrink: 0 }} strokeWidth={isActive ? 2 : 1.5} />
                 {expanded && (
-                  <span style={{ fontFamily: 'Space Grotesk', fontSize: 13, fontWeight: isActive ? 600 : 400 }}>
+                  <span style={{ fontFamily: 'Space Grotesk', fontSize: 'var(--fs-nav)', fontWeight: isActive ? 600 : 400 }}>
                     {label}
                   </span>
                 )}
@@ -119,7 +119,7 @@ export function Sidebar({ isDemo, systemOk }: SidebarProps) {
             style={{ flexShrink: 0 }}
           />
           {expanded && (
-            <span style={{ fontSize: 11, color: 'var(--text-secondary)', fontFamily: 'Space Grotesk' }}>
+            <span style={{ fontSize: 'var(--fs-meta)', color: 'var(--text-secondary)', fontFamily: 'Space Grotesk' }}>
               {isDemo ? 'Demo Mode' : 'Live Backend'}
             </span>
           )}
@@ -127,14 +127,15 @@ export function Sidebar({ isDemo, systemOk }: SidebarProps) {
         {expanded && (
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             <div style={{
-              width: 24, height: 24, borderRadius: '50%',
+              width: 26, height: 26, borderRadius: '50%',
               background: 'linear-gradient(135deg, #22C55E 0%, #0ea5e9 100%)',
               display: 'flex', alignItems: 'center', justifyContent: 'center',
               fontSize: 11, fontWeight: 700, color: '#000',
-            }}>S</div>
+              flexShrink: 0,
+            }}>FS</div>
             <div>
-              <div style={{ fontSize: 12, fontWeight: 500, color: 'var(--text-primary)' }}>Operator</div>
-              <div style={{ fontSize: 10, color: 'var(--text-secondary)' }}>GLA University</div>
+              <div style={{ fontSize: 'var(--fs-body)', fontWeight: 500, color: 'var(--text-primary)' }}>FlightSense</div>
+              <div style={{ fontSize: 'var(--fs-meta)', color: 'var(--text-secondary)' }}>Aviation Intelligence</div>
             </div>
             <ChevronRight size={12} color="var(--text-secondary)" style={{ marginLeft: 'auto' }} />
           </div>

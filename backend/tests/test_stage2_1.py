@@ -24,29 +24,41 @@ RAW_DIR = BACKEND_DIR / "data" / "raw"
 PROCESSED_DIR = BACKEND_DIR / "data" / "processed"
 
 from src.preprocessing.leakage_guard import LEAKAGE_COLUMNS
+from conftest import require_dataset_files
 
 
 @pytest.fixture(scope="module")
-def processed_data():
-    """Loads metadata and data of the processed parquet files."""
+def completed_data():
+    """Loads completed_flights.parquet, which is required at runtime."""
     completed_path = PROCESSED_DIR / "completed_flights.parquet"
+    assert completed_path.exists(), f"Missing {completed_path}"
+    completed_df = pd.read_parquet(completed_path)
+
+    return {
+        "completed": completed_df,
+        "completed_path": completed_path,
+    }
+
+
+@pytest.fixture(scope="module")
+def processed_data(completed_data):
+    """Loads all three Stage 2.1 status partition parquets when intermediate splits exist."""
     cancelled_path = PROCESSED_DIR / "cancellations.parquet"
     diverted_path = PROCESSED_DIR / "diverted.parquet"
 
-    assert completed_path.exists(), f"Missing {completed_path}"
-    assert cancelled_path.exists(), f"Missing {cancelled_path}"
-    assert diverted_path.exists(), f"Missing {diverted_path}"
+    require_dataset_files(
+        [cancelled_path, diverted_path],
+        "Excluded Stage 2.1 intermediate partition file(s) unavailable",
+    )
 
-    # Read parquets
-    completed_df = pd.read_parquet(completed_path)
     cancelled_df = pd.read_parquet(cancelled_path)
     diverted_df = pd.read_parquet(diverted_path)
 
     return {
-        "completed": completed_df,
+        "completed": completed_data["completed"],
         "cancelled": cancelled_df,
         "diverted": diverted_df,
-        "completed_path": completed_path,
+        "completed_path": completed_data["completed_path"],
         "cancelled_path": cancelled_path,
         "diverted_path": diverted_path,
     }
@@ -58,14 +70,16 @@ def test_raw_files_unmodified():
     raw_airports = RAW_DIR / "airports.csv"
     raw_airlines = RAW_DIR / "airlines.csv"
 
-    assert raw_flights.exists(), "flights.csv is missing!"
     assert raw_airports.exists(), "airports.csv is missing!"
     assert raw_airlines.exists(), "airlines.csv is missing!"
-
-    # Verify exact file size integrity
-    assert raw_flights.stat().st_size == 592406591, f"flights.csv modified! Size: {raw_flights.stat().st_size}"
     assert raw_airports.stat().st_size == 23867, f"airports.csv modified! Size: {raw_airports.stat().st_size}"
     assert raw_airlines.stat().st_size == 359, f"airlines.csv modified! Size: {raw_airlines.stat().st_size}"
+
+    require_dataset_files(
+        [raw_flights],
+        "Excluded raw Kaggle dataset unavailable",
+    )
+    assert raw_flights.stat().st_size == 592406591, f"flights.csv modified! Size: {raw_flights.stat().st_size}"
 
 
 def test_row_count_conservation(processed_data):
@@ -94,9 +108,9 @@ def test_flight_completion_isolation(processed_data):
     assert (diverted["DIVERTED"] == 1).all(), "Found non-diverted flights in diverted partition!"
 
 
-def test_target_variables_integrity(processed_data):
+def test_target_variables_integrity(completed_data):
     """Verify target variables exist with zero nulls."""
-    completed = processed_data["completed"]
+    completed = completed_data["completed"]
 
     assert "delay_binary" in completed.columns, "delay_binary target column missing!"
     assert "delay_minutes" in completed.columns, "delay_minutes target column missing!"
@@ -109,9 +123,9 @@ def test_target_variables_integrity(processed_data):
     assert set(completed["delay_binary"].unique()) == {0, 1}, "delay_binary has values other than 0 and 1!"
 
 
-def test_classification_target_distribution(processed_data):
+def test_classification_target_distribution(completed_data):
     """Verify exact count of Class 1 (delay > 15) and Class 0 (delay <= 15)."""
-    completed = processed_data["completed"]
+    completed = completed_data["completed"]
     pos = int((completed["delay_binary"] == 1).sum())
     neg = int((completed["delay_binary"] == 0).sum())
 
@@ -120,9 +134,9 @@ def test_classification_target_distribution(processed_data):
     assert pos + neg == 5714008
 
 
-def test_regression_target_properties(processed_data):
+def test_regression_target_properties(completed_data):
     """Verify negative delays and extreme delay bounds are fully preserved."""
-    completed = processed_data["completed"]
+    completed = completed_data["completed"]
     delays = completed["delay_minutes"]
 
     # Negative early arrivals
@@ -142,29 +156,37 @@ def test_regression_target_properties(processed_data):
     assert float(delays.max()) == 1971.0, f"Expected max delay 1971.0 min, got {delays.max()}"
 
 
-def test_leakage_columns_quarantined(processed_data):
+def test_leakage_columns_quarantined(completed_data):
     """Verify all 15 post-departure leakage columns are strictly dropped from completed flights."""
-    completed_cols = set(processed_data["completed"].columns)
+    completed_cols = set(completed_data["completed"].columns)
 
     leaks_found = [c for c in LEAKAGE_COLUMNS if c in completed_cols]
     assert len(leaks_found) == 0, f"CRITICAL: Found post-departure leakage columns in completed flights: {leaks_found}"
 
 
-def test_scheduled_time_and_tail_number_integrity(processed_data):
+def test_scheduled_time_and_tail_number_integrity(completed_data):
     """Verify zero missing scheduled durations or tail numbers in completed flights."""
-    completed = processed_data["completed"]
+    completed = completed_data["completed"]
 
     assert completed["SCHEDULED_TIME"].isnull().sum() == 0, "Found null SCHEDULED_TIME in completed flights!"
     assert completed["TAIL_NUMBER"].isnull().sum() == 0, "Found null TAIL_NUMBER in completed flights!"
 
 
-def test_parquet_file_sizes_efficient(processed_data):
+def test_parquet_file_sizes_efficient(completed_data):
     """Verify processed Parquet files are created and efficiently compressed."""
-    completed_size_mb = processed_data["completed_path"].stat().st_size / (1024 * 1024)
-    cancelled_size_mb = processed_data["cancelled_path"].stat().st_size / (1024 * 1024)
-    diverted_size_mb = processed_data["diverted_path"].stat().st_size / (1024 * 1024)
+    completed_size_mb = completed_data["completed_path"].stat().st_size / (1024 * 1024)
+    assert 30 <= completed_size_mb <= 150, f"completed_flights.parquet unexpected size: {completed_size_mb:.2f} MB"
+
+    cancelled_path = PROCESSED_DIR / "cancellations.parquet"
+    diverted_path = PROCESSED_DIR / "diverted.parquet"
+    require_dataset_files(
+        [cancelled_path, diverted_path],
+        "Excluded Stage 2.1 intermediate partition file(s) unavailable",
+    )
+
+    cancelled_size_mb = cancelled_path.stat().st_size / (1024 * 1024)
+    diverted_size_mb = diverted_path.stat().st_size / (1024 * 1024)
 
     # Parquet files should be significantly smaller than raw CSV (~565 MB)
-    assert 30 <= completed_size_mb <= 150, f"completed_flights.parquet unexpected size: {completed_size_mb:.2f} MB"
     assert 0.5 <= cancelled_size_mb <= 10.0, f"cancellations.parquet unexpected size: {cancelled_size_mb:.2f} MB"
     assert 0.1 <= diverted_size_mb <= 5.0, f"diverted.parquet unexpected size: {diverted_size_mb:.2f} MB"

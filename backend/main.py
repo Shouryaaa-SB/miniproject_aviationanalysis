@@ -1,7 +1,7 @@
 """
-main.py — FastAPI Application Entry Point for Project 131
+main.py — FastAPI Application Entry Point for FlightSense
 
-Predictive Aviation Analytics & Flight Delay Mitigation Engine
+FlightSense — AI-Powered Aviation Intelligence Platform (Predict Smarter. Fly Better.)
 FastAPI Backend Service supporting React frontend integration.
 
 Run with:
@@ -61,21 +61,21 @@ async def lifespan(app: FastAPI):
     Pre-loads all machine learning models, categorical encoders, and historical
     lookups into memory once on application startup.
     """
-    logger.info("Starting up Project 131 Aviation Analytics API...")
+    logger.info("Starting up FlightSense Aviation Intelligence API...")
     mm = get_model_manager()
     logger.info(
         f"Startup complete: Models loaded (Classifier: {mm.classifier is not None}, "
         f"Regressor: {mm.regressor is not None})"
     )
     yield
-    logger.info("Shutting down Project 131 Aviation Analytics API.")
+    logger.info("Shutting down FlightSense Aviation Intelligence API.")
 
 
 app = FastAPI(
-    title="Predictive Aviation Analytics & Flight Delay Mitigation API",
+    title="FlightSense — AI-Powered Aviation Intelligence API",
     description=(
-        "Production-grade flight delay prediction engine powered by LightGBM "
-        "with calibrated probability estimation, L1 regression, and TreeSHAP explainability."
+        "FlightSense (Predict Smarter. Fly Better.) — AI-Powered Aviation Intelligence Platform "
+        "powered by LightGBM with calibrated probability estimation, L1 regression, and TreeSHAP explainability."
     ),
     version="1.0.0",
     lifespan=lifespan,
@@ -99,7 +99,7 @@ app.include_router(api_router, prefix="/api/v1")
 def root():
     """Root entrypoint linking to interactive documentation."""
     return {
-        "name": "Project 131 — Predictive Aviation Analytics API",
+        "name": "FlightSense — AI-Powered Aviation Intelligence API",
         "version": "1.0.0",
         "status": "operational",
         "docs_url": "/docs",

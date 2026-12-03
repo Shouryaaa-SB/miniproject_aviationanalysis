@@ -103,7 +103,7 @@ function ContributionBar({
 
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '8px 0', borderBottom: '1px solid var(--border)' }}>
-      <div style={{ width: 220, fontSize: 12, color: 'var(--text-primary)', flexShrink: 0 }}>{label}</div>
+      <div style={{ width: 245, fontSize: 'var(--fs-shap-label)', color: 'var(--text-primary)', flexShrink: 0 }}>{label}</div>
       <div style={{ flex: 1, display: 'flex', alignItems: 'center', gap: 8 }}>
         <div style={{ flex: 1, height: 8, background: 'var(--border)', borderRadius: 4, overflow: 'hidden' }}>
           <div style={{
@@ -114,11 +114,11 @@ function ContributionBar({
             transition: 'width 0.5s ease',
           }} />
         </div>
-        <div style={{ width: 64, textAlign: 'right', fontFamily: 'Space Grotesk', fontWeight: 700, fontSize: 11, color }}>
+        <div style={{ width: 82, textAlign: 'right', fontFamily: 'Space Grotesk', fontWeight: 700, fontSize: 'var(--fs-label)', color }}>
           {sharePct.toFixed(0)}% ({isIncrease ? '+' : '-'}{absVal.toFixed(2)})
         </div>
         <div style={{
-          width: 72, fontSize: 10, fontFamily: 'Space Grotesk', fontWeight: 600,
+          width: 88, fontSize: 'var(--fs-meta)', fontFamily: 'Space Grotesk', fontWeight: 600,
           color: isIncrease ? '#EF4444' : '#22C55E',
           background: isIncrease ? 'rgba(239,68,68,0.1)' : 'rgba(34,197,94,0.1)',
           border: `1px solid ${isIncrease ? 'rgba(239,68,68,0.3)' : 'rgba(34,197,94,0.3)'}`,
@@ -247,7 +247,7 @@ export function ExplainableAI({ isDemo }: { isDemo: boolean }) {
 
   useEffect(() => { loadInitial(); }, [isDemo]);
 
-  if (loadingList) return <Loading label="Loading TreeSHAP explanations..." />;
+  if (loadingList) return <Loading label="Loading FlightSense TreeSHAP explanations..." />;
   if (error && !result) return <ErrorState message={error} onRetry={loadInitial} />;
 
   const activeFlight = flights.find(f => `${f.flight_number}|${f.departure_time}` === selectedKey) || flights[0];
@@ -281,8 +281,8 @@ export function ExplainableAI({ isDemo }: { isDemo: boolean }) {
         borderRadius: 6, padding: '12px 16px',
       }}>
         <Info size={16} color="#0ea5e9" style={{ flexShrink: 0, marginTop: 1 }} />
-        <div style={{ fontSize: 12, color: 'var(--text-secondary)', lineHeight: 1.6 }}>
-          <strong style={{ color: 'var(--text-primary)' }}>Explainable AI (TreeSHAP)</strong> — This module computes live LightGBM TreeSHAP feature attributions from the prediction engine.
+        <div style={{ fontSize: 'var(--fs-body)', color: 'var(--text-secondary)', lineHeight: 1.6 }}>
+          <strong style={{ color: 'var(--text-primary)' }}>FlightSense Explainable AI (TreeSHAP)</strong> — This module computes live LightGBM TreeSHAP feature attributions from the prediction engine.
           Values show each feature&apos;s normalized share and log-odds contribution to the calibrated delay probability.
           {isDemo && <span style={{ color: 'var(--amber)' }}> Values shown are demonstration placeholders — connect the backend to inspect live SHAP attributions.</span>}
         </div>
@@ -301,76 +301,76 @@ export function ExplainableAI({ isDemo }: { isDemo: boolean }) {
                   background: isSelected ? 'rgba(34,197,94,0.1)' : 'var(--ink)',
                   border: `1px solid ${isSelected ? 'rgba(34,197,94,0.4)' : 'var(--border)'}`,
                   borderRadius: 4, padding: '6px 12px', cursor: 'pointer',
-                  fontFamily: 'Space Grotesk', fontSize: 12, fontWeight: 600,
+                  fontFamily: 'Space Grotesk', fontSize: 'var(--fs-body)', fontWeight: 600,
                   color: isSelected ? 'var(--trace)' : 'var(--text-secondary)',
                 }}>
                   {f.flight_number}
-                  <span style={{ marginLeft: 6, fontSize: 10, opacity: 0.7 }}>{f.origin}→{f.destination}</span>
+                  <span style={{ marginLeft: 6, fontSize: 'var(--fs-meta)', opacity: 0.7 }}>{f.origin}→{f.destination}</span>
                 </button>
               );
             })}
           </div>
 
           <div style={{ borderTop: '1px solid var(--border)', paddingTop: 12, display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
-            <span style={{ fontSize: 11, fontFamily: 'Space Grotesk', color: 'var(--text-secondary)', fontWeight: 600 }}>CUSTOM:</span>
+            <span style={{ fontSize: 'var(--fs-label)', fontFamily: 'Space Grotesk', color: 'var(--text-secondary)', fontWeight: 600 }}>CUSTOM:</span>
             <select value={customReq.airline} onChange={e => setCustomReq(r => ({ ...r, airline: e.target.value }))}
-              style={{ background: 'var(--ink)', border: '1px solid var(--border)', borderRadius: 4, padding: '5px 8px', fontSize: 12, color: 'var(--text-primary)' }}>
+              style={{ background: 'var(--ink)', border: '1px solid var(--border)', borderRadius: 4, padding: '6px 9px', fontSize: 'var(--fs-input)', color: 'var(--text-primary)' }}>
               {airlines.map(a => <option key={a.code} value={a.code}>{a.code}</option>)}
             </select>
             <select value={customReq.origin} onChange={e => setCustomReq(r => ({ ...r, origin: e.target.value }))}
-              style={{ background: 'var(--ink)', border: '1px solid var(--border)', borderRadius: 4, padding: '5px 8px', fontSize: 12, color: 'var(--text-primary)' }}>
+              style={{ background: 'var(--ink)', border: '1px solid var(--border)', borderRadius: 4, padding: '6px 9px', fontSize: 'var(--fs-input)', color: 'var(--text-primary)' }}>
               {airports.map(a => <option key={a.code} value={a.code}>{a.code}</option>)}
             </select>
-            <span style={{ fontSize: 12, color: 'var(--text-secondary)' }}>→</span>
+            <span style={{ fontSize: 'var(--fs-body)', color: 'var(--text-secondary)' }}>→</span>
             <select value={customReq.destination} onChange={e => setCustomReq(r => ({ ...r, destination: e.target.value }))}
-              style={{ background: 'var(--ink)', border: '1px solid var(--border)', borderRadius: 4, padding: '5px 8px', fontSize: 12, color: 'var(--text-primary)' }}>
+              style={{ background: 'var(--ink)', border: '1px solid var(--border)', borderRadius: 4, padding: '6px 9px', fontSize: 'var(--fs-input)', color: 'var(--text-primary)' }}>
               {airports.map(a => <option key={a.code} value={a.code}>{a.code}</option>)}
             </select>
             <input type="number" min={0} max={23} value={customReq.departure_hour} onChange={e => setCustomReq(r => ({ ...r, departure_hour: +e.target.value }))}
               title="Departure Hour (0-23)"
-              style={{ width: 62, background: 'var(--ink)', border: '1px solid var(--border)', borderRadius: 4, padding: '5px 8px', fontSize: 12, color: 'var(--text-primary)' }} />
+              style={{ width: 72, background: 'var(--ink)', border: '1px solid var(--border)', borderRadius: 4, padding: '6px 9px', fontSize: 'var(--fs-input)', color: 'var(--text-primary)' }} />
             <input type="number" min={1} max={12} value={customReq.month} onChange={e => setCustomReq(r => ({ ...r, month: +e.target.value }))}
               title="Month (1-12)"
-              style={{ width: 56, background: 'var(--ink)', border: '1px solid var(--border)', borderRadius: 4, padding: '5px 8px', fontSize: 12, color: 'var(--text-primary)' }} />
+              style={{ width: 64, background: 'var(--ink)', border: '1px solid var(--border)', borderRadius: 4, padding: '6px 9px', fontSize: 'var(--fs-input)', color: 'var(--text-primary)' }} />
             <input type="number" min={1} max={31} value={customReq.day ?? 15} onChange={e => setCustomReq(r => ({ ...r, day: +e.target.value }))}
               title="Day of Month (1-31)"
-              style={{ width: 56, background: 'var(--ink)', border: '1px solid var(--border)', borderRadius: 4, padding: '5px 8px', fontSize: 12, color: 'var(--text-primary)' }} />
+              style={{ width: 64, background: 'var(--ink)', border: '1px solid var(--border)', borderRadius: 4, padding: '6px 9px', fontSize: 'var(--fs-input)', color: 'var(--text-primary)' }} />
             <button onClick={explainCustom} disabled={loadingExplain} style={{
               background: 'rgba(34,197,94,0.12)', border: '1px solid rgba(34,197,94,0.4)', borderRadius: 4,
-              padding: '5px 12px', cursor: 'pointer', fontFamily: 'Space Grotesk', fontSize: 11, fontWeight: 700, color: 'var(--trace)',
+              padding: '6px 13px', cursor: 'pointer', fontFamily: 'Space Grotesk', fontSize: 'var(--fs-label)', fontWeight: 700, color: 'var(--trace)',
             }}>
               {loadingExplain ? 'Computing...' : 'Explain Scenario'}
             </button>
           </div>
-          {error && <div style={{ fontSize: 12, color: 'var(--risk)' }}>{error}</div>}
+          {error && <div style={{ fontSize: 'var(--fs-body)', color: 'var(--risk)' }}>{error}</div>}
         </div>
       </Panel>
 
       {/* Flight Summary + overall probability */}
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 2fr', gap: 16 }}>
         <Panel style={{ padding: 20, display: 'flex', flexDirection: 'column', gap: 12 }}>
-          <div style={{ fontFamily: 'Space Grotesk', fontSize: 20, fontWeight: 700, color: 'var(--text-primary)' }}>{displayFlightNo}</div>
-          <div style={{ fontSize: 12, color: 'var(--text-secondary)' }}>{displayRoute}</div>
+          <div style={{ fontFamily: 'Space Grotesk', fontSize: 'var(--fs-page-title)', fontWeight: 700, color: 'var(--text-primary)' }}>{displayFlightNo}</div>
+          <div style={{ fontSize: 'var(--fs-body)', color: 'var(--text-secondary)' }}>{displayRoute}</div>
           <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
             <RiskBadge level={displayRisk} />
-            <span style={{ fontFamily: 'Space Grotesk', fontSize: 13, fontWeight: 700, color: probabilityToColor(displayProb) }}>
+            <span style={{ fontFamily: 'Space Grotesk', fontSize: 'var(--fs-body)', fontWeight: 700, color: probabilityToColor(displayProb) }}>
               {formatPercent(displayProb)}
             </span>
           </div>
-          <div style={{ borderTop: '1px solid var(--border)', paddingTop: 10, fontSize: 12, color: 'var(--text-secondary)' }}>
+          <div style={{ borderTop: '1px solid var(--border)', paddingTop: 10, fontSize: 'var(--fs-body)', color: 'var(--text-secondary)' }}>
             Predicted delay: <span style={{ color: delayColor(displayDelay), fontWeight: 600 }}>
               {formatSignedDelay(displayDelay)}
             </span>
           </div>
-          <div style={{ fontSize: 12, color: 'var(--text-secondary)' }}>
+          <div style={{ fontSize: 'var(--fs-body)', color: 'var(--text-secondary)' }}>
             Airline: <span style={{ color: 'var(--text-primary)' }}>{displayAirline}</span>
           </div>
           {!customSummary && (
             <>
-              <div style={{ fontSize: 12, color: 'var(--text-secondary)' }}>
+              <div style={{ fontSize: 'var(--fs-body)', color: 'var(--text-secondary)' }}>
                 Departure: <span style={{ color: 'var(--text-primary)' }}>{formatTime(activeFlight.departure_time)}</span>
               </div>
-              <div style={{ fontSize: 12, color: 'var(--text-secondary)' }}>
+              <div style={{ fontSize: 'var(--fs-body)', color: 'var(--text-secondary)' }}>
                 Distance: <span style={{ color: 'var(--text-primary)' }}>{activeFlight.distance_miles.toLocaleString()} mi</span>
               </div>
             </>
@@ -383,10 +383,10 @@ export function ExplainableAI({ isDemo }: { isDemo: boolean }) {
           <div style={{ padding: '12px 4px 8px' }}>
             <ResponsiveContainer width="100%" height={220}>
               <BarChart data={chartData} layout="vertical" margin={{ left: 16, right: 20, top: 0, bottom: 0 }}>
-                <XAxis type="number" tick={{ fontSize: 10, fill: '#64748B' }} axisLine={false} tickLine={false} tickFormatter={v => `${v.toFixed(0)}%`} />
-                <YAxis type="category" dataKey="name" tick={{ fontSize: 10, fill: '#94A3B8', fontFamily: 'Inter' }} axisLine={false} tickLine={false} width={165} />
+                <XAxis type="number" tick={{ fontSize: 12, fill: '#64748B' }} axisLine={false} tickLine={false} tickFormatter={v => `${v.toFixed(0)}%`} />
+                <YAxis type="category" dataKey="name" tick={{ fontSize: 12, fill: '#94A3B8', fontFamily: 'Inter' }} axisLine={false} tickLine={false} width={195} />
                 <Tooltip
-                  contentStyle={{ background: 'var(--glass)', border: '1px solid var(--border)', borderRadius: 4, fontSize: 11 }}
+                  contentStyle={{ background: 'var(--glass)', border: '1px solid var(--border)', borderRadius: 4, fontSize: 13 }}
                   formatter={(v: unknown, _: unknown, props: any) => [
                     `${(v as number).toFixed(1)}% share (SHAP ${props.payload.direction === 'increase' ? '+' : '-'}${Math.abs(props.payload.raw).toFixed(3)}) — ${props.payload.direction === 'increase' ? 'raises delay risk' : 'lowers delay risk'}`,
                     'Contribution',
@@ -421,25 +421,25 @@ export function ExplainableAI({ isDemo }: { isDemo: boolean }) {
       {/* Route + Historical */}
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
         <Panel style={{ padding: 20 }}>
-          <div style={{ fontFamily: 'Space Grotesk', fontSize: 12, fontWeight: 600, color: 'var(--text-secondary)', marginBottom: 12 }}>MAJOR RISK FACTORS</div>
+          <div style={{ fontFamily: 'Space Grotesk', fontSize: 'var(--fs-section)', fontWeight: 600, color: 'var(--text-secondary)', marginBottom: 12 }}>MAJOR RISK FACTORS</div>
           {displayFactors.length > 0 ? displayFactors.map((f, i) => (
             <div key={i} style={{ display: 'flex', gap: 8, padding: '6px 0', borderBottom: i < displayFactors.length - 1 ? '1px solid var(--border)' : 'none' }}>
-              <span style={{ color: 'var(--risk)', fontSize: 10, marginTop: 3 }}>■</span>
-              <span style={{ fontSize: 12, color: 'var(--text-primary)' }}>{f}</span>
+              <span style={{ color: 'var(--risk)', fontSize: 'var(--fs-meta)', marginTop: 2 }}>■</span>
+              <span style={{ fontSize: 'var(--fs-body)', color: 'var(--text-primary)' }}>{f}</span>
             </div>
-          )) : <div style={{ fontSize: 12, color: 'var(--text-secondary)' }}>No significant risk factors identified.</div>}
+          )) : <div style={{ fontSize: 'var(--fs-body)', color: 'var(--text-secondary)' }}>No significant risk factors identified.</div>}
         </Panel>
 
         <Panel style={{ padding: 20 }}>
-          <div style={{ fontFamily: 'Space Grotesk', fontSize: 12, fontWeight: 600, color: 'var(--text-secondary)', marginBottom: 12 }}>INTERPRETATION GUIDE</div>
-          <div style={{ fontSize: 12, color: 'var(--text-secondary)', lineHeight: 1.7 }}>
+          <div style={{ fontFamily: 'Space Grotesk', fontSize: 'var(--fs-section)', fontWeight: 600, color: 'var(--text-secondary)', marginBottom: 12 }}>INTERPRETATION GUIDE</div>
+          <div style={{ fontSize: 'var(--fs-body)', color: 'var(--text-secondary)', lineHeight: 1.7 }}>
             <div style={{ marginBottom: 8 }}>
               <span style={{ color: '#EF4444', fontWeight: 600 }}>▲ RAISES</span> — This feature value pushes delay probability upward relative to the model baseline.
             </div>
             <div>
               <span style={{ color: '#22C55E', fontWeight: 600 }}>▼ LOWERS</span> — This feature value reduces delay probability below the model baseline.
             </div>
-            <div style={{ marginTop: 10, fontSize: 11, color: 'var(--text-secondary)', opacity: 0.7 }}>
+            <div style={{ marginTop: 10, fontSize: 'var(--fs-meta)', color: 'var(--text-secondary)', opacity: 0.7 }}>
               Share percentages normalize each feature&apos;s absolute TreeSHAP log-odds contribution against the top returned drivers.
             </div>
           </div>

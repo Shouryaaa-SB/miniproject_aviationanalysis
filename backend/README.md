@@ -1,7 +1,10 @@
-https://miniproject-aviationanalysis-frontend.onrender.com/
-# Project 131 — Backend ML Pipeline & FastAPI Service
+# FlightSense — Backend ML Pipeline & FastAPI Service
 
-Backend inference engine, feature synthesis layer, model training scripts, and REST API for **Project 131 — Predictive Aviation Analytics & Flight Delay Mitigation Engine**.
+> **Predict Smarter. Fly Better.**
+
+**Live Frontend URL:** https://miniproject-aviationanalysis-frontend.onrender.com/
+
+Backend inference engine, feature synthesis layer, model training scripts, and REST API for **FlightSense** — the **AI-Powered Aviation Intelligence Platform** that predicts flight delays, analyzes airport congestion, provides explainable AI insights, and supports aviation operational decisions.
 
 ---
 

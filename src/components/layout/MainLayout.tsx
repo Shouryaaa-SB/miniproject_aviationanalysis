@@ -23,7 +23,7 @@ export function MainLayout({ isDemo, checking, onRetry }: MainLayoutProps) {
             display: 'flex',
             alignItems: 'center',
             gap: 8,
-            fontSize: 11,
+            fontSize: 'var(--fs-desc)',
             color: 'var(--amber)',
             fontFamily: 'Space Grotesk',
             fontWeight: 500,
@@ -36,8 +36,28 @@ export function MainLayout({ isDemo, checking, onRetry }: MainLayoutProps) {
             </span>
           </div>
         )}
-        <main style={{ flex: 1, overflow: 'auto', padding: 20 }}>
-          <Outlet />
+        <main style={{ flex: 1, overflow: 'auto', padding: 20, display: 'flex', flexDirection: 'column' }}>
+          <div style={{ flex: 1 }}>
+            <Outlet />
+          </div>
+          <footer style={{
+            marginTop: 24,
+            paddingTop: 12,
+            borderTop: '1px solid var(--border)',
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            flexWrap: 'wrap',
+            gap: 8,
+            fontSize: 'var(--fs-meta)',
+            color: 'var(--text-secondary)',
+          }}>
+            <span>
+              <strong style={{ color: 'var(--text-primary)', fontFamily: 'Space Grotesk', fontWeight: 600 }}>FlightSense</strong>
+              {' '}— Predict Smarter. Fly Better.
+            </span>
+            <span>AI-Powered Aviation Intelligence Platform</span>
+          </footer>
         </main>
       </div>
     </div>

@@ -44,13 +44,13 @@ function KPICard({ label, value, sub, icon: Icon, accent }: {
   return (
     <Panel style={{ padding: '14px 16px', display: 'flex', flexDirection: 'column', gap: 8 }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-        <span style={{ fontFamily: 'Space Grotesk', fontSize: 11, color: 'var(--text-secondary)', fontWeight: 500 }}>{label}</span>
+        <span style={{ fontFamily: 'Space Grotesk', fontSize: 'var(--fs-label)', color: 'var(--text-secondary)', fontWeight: 500 }}>{label}</span>
         <Icon size={14} color={accent} strokeWidth={1.5} />
       </div>
       <div style={{ fontFamily: 'Space Grotesk', fontSize: 26, fontWeight: 700, color: 'var(--text-primary)', lineHeight: 1 }}>
         {value}
       </div>
-      {sub && <div style={{ fontSize: 11, color: 'var(--text-secondary)' }}>{sub}</div>}
+      {sub && <div style={{ fontSize: 'var(--fs-meta)', color: 'var(--text-secondary)' }}>{sub}</div>}
     </Panel>
   );
 }
@@ -58,7 +58,7 @@ function KPICard({ label, value, sub, icon: Icon, accent }: {
 const CustomTooltip = ({ active, payload, label }: any) => {
   if (!active || !payload?.length) return null;
   return (
-    <div style={{ background: 'var(--glass)', border: '1px solid var(--border)', borderRadius: 4, padding: '8px 12px', fontSize: 12 }}>
+    <div style={{ background: 'var(--glass)', border: '1px solid var(--border)', borderRadius: 4, padding: '9px 13px', fontSize: 'var(--fs-desc)' }}>
       <div style={{ color: 'var(--text-secondary)', marginBottom: 4, fontFamily: 'Space Grotesk' }}>{label}</div>
       {payload.map((p: any) => (
         <div key={p.name} style={{ color: p.color, display: 'flex', gap: 6 }}>
@@ -122,7 +122,7 @@ export function CommandCenter({ isDemo }: { isDemo: boolean }) {
 
   useEffect(() => { load(airlineFilter); }, [isDemo, airlineFilter]);
 
-  if (loading) return <Loading label="Loading Command Center..." />;
+  if (loading) return <Loading label="Loading FlightSense Command Center..." />;
   if (error) return <ErrorState message={error} onRetry={() => load(airlineFilter)} />;
   if (!data) return null;
 
@@ -147,11 +147,11 @@ export function CommandCenter({ isDemo }: { isDemo: boolean }) {
       }}>
         <RadarScope />
         <div style={{ flex: 1, minWidth: 260 }}>
-          <h2 style={{ fontFamily: 'Space Grotesk', fontSize: 18, fontWeight: 700, margin: 0, color: 'var(--text-primary)' }}>
-            Aviation Operations — Overview
+          <h2 className="ui-page-title">
+            FlightSense — Aviation Operations Overview
           </h2>
-          <p style={{ margin: '4px 0 0', fontSize: 12, color: 'var(--text-secondary)' }}>
-            Predictive delay risk assessments across {formatNumber(kpis.total_flights_analyzed)} analyzed flight operations.
+          <p style={{ margin: '4px 0 0', fontSize: 'var(--fs-body)', color: 'var(--text-secondary)' }}>
+            AI-Powered Aviation Intelligence Platform across {formatNumber(kpis.total_flights_analyzed)} analyzed flight operations.
             Model ROC-AUC: <span style={{ color: 'var(--trace)', fontWeight: 600 }}>{kpis.model_roc_auc.toFixed(3)}</span>
           </p>
         </div>
@@ -159,17 +159,15 @@ export function CommandCenter({ isDemo }: { isDemo: boolean }) {
           <div className="demo-badge" style={{ marginLeft: 'auto' }}>DEMO DATA</div>
         ) : (
           <div style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 8 }}>
-            <label htmlFor="command-center-airline" style={{ fontSize: 11, fontFamily: 'Space Grotesk', color: 'var(--text-secondary)', fontWeight: 600 }}>
+            <label htmlFor="command-center-airline" className="ui-label" style={{ fontWeight: 600 }}>
               CARRIER FILTER
             </label>
             <select
               id="command-center-airline"
               value={airlineFilter}
               onChange={e => setAirlineFilter(e.target.value)}
-              style={{
-                background: 'var(--ink)', border: '1px solid var(--border)', borderRadius: 4,
-                padding: '6px 10px', fontSize: 12, color: 'var(--text-primary)', outline: 'none',
-              }}
+              className="ui-select"
+              style={{ padding: '6px 10px' }}
             >
               <option value="">All Airlines</option>
               {airlines.map(a => (
@@ -207,8 +205,8 @@ export function CommandCenter({ isDemo }: { isDemo: boolean }) {
                     <stop offset="95%" stopColor="#22C55E" stopOpacity={0} />
                   </linearGradient>
                 </defs>
-                <XAxis dataKey="date" tick={{ fontSize: 10, fill: '#64748B', fontFamily: 'Inter' }} axisLine={false} tickLine={false} />
-                <YAxis tick={{ fontSize: 10, fill: '#64748B', fontFamily: 'Inter' }} axisLine={false} tickLine={false} width={40} tickFormatter={v => `${(v / 1000).toFixed(0)}k`} />
+                <XAxis dataKey="date" tick={{ fontSize: 12, fill: '#64748B', fontFamily: 'Inter' }} axisLine={false} tickLine={false} />
+                <YAxis tick={{ fontSize: 12, fill: '#64748B', fontFamily: 'Inter' }} axisLine={false} tickLine={false} width={44} tickFormatter={v => `${(v / 1000).toFixed(0)}k`} />
                 <Tooltip content={<CustomTooltip />} />
                 <Area type="monotone" dataKey="on_time" name="On Time" stroke="#22C55E" strokeWidth={1.5} fill="url(#ontime)" />
                 <Area type="monotone" dataKey="delayed" name="Delayed" stroke="#EF4444" strokeWidth={1.5} fill="url(#delayed)" />
@@ -223,10 +221,10 @@ export function CommandCenter({ isDemo }: { isDemo: boolean }) {
           <div style={{ padding: '12px 4px 8px' }}>
             <ResponsiveContainer width="100%" height={180}>
               <BarChart data={airline_comparison} layout="vertical" margin={{ left: 4, right: 16, top: 0, bottom: 0 }}>
-                <XAxis type="number" tick={{ fontSize: 10, fill: '#64748B' }} axisLine={false} tickLine={false} tickFormatter={v => `${(v * 100).toFixed(0)}%`} />
-                <YAxis type="category" dataKey="airline_code" tick={{ fontSize: 10, fill: '#64748B', fontFamily: 'Space Grotesk' }} axisLine={false} tickLine={false} width={28} />
+                <XAxis type="number" tick={{ fontSize: 12, fill: '#64748B' }} axisLine={false} tickLine={false} tickFormatter={v => `${(v * 100).toFixed(0)}%`} />
+                <YAxis type="category" dataKey="airline_code" tick={{ fontSize: 12, fill: '#64748B', fontFamily: 'Space Grotesk' }} axisLine={false} tickLine={false} width={34} />
                 <Tooltip content={({ active, payload }) => active && payload?.length ? (
-                  <div style={{ background: 'var(--glass)', border: '1px solid var(--border)', borderRadius: 4, padding: '6px 10px', fontSize: 11 }}>
+                  <div style={{ background: 'var(--glass)', border: '1px solid var(--border)', borderRadius: 4, padding: '8px 12px', fontSize: 'var(--fs-desc)' }}>
                     <div style={{ color: 'var(--text-primary)', fontWeight: 600 }}>{payload[0]?.payload?.airline_name}</div>
                     <div style={{ color: '#94A3B8' }}>Delay rate: {formatPercent(payload[0]?.value as number)}</div>
                   </div>
@@ -250,10 +248,10 @@ export function CommandCenter({ isDemo }: { isDemo: boolean }) {
           <div style={{ padding: '12px 4px 8px' }}>
             <ResponsiveContainer width="100%" height={140}>
               <BarChart data={hourly_traffic} margin={{ left: 0, right: 8, top: 0, bottom: 0 }}>
-                <XAxis dataKey="hour" tick={{ fontSize: 9, fill: '#64748B' }} axisLine={false} tickLine={false} tickFormatter={h => `${h}h`} interval={2} />
-                <YAxis tick={{ fontSize: 9, fill: '#64748B' }} axisLine={false} tickLine={false} width={28} />
+                <XAxis dataKey="hour" tick={{ fontSize: 11, fill: '#64748B' }} axisLine={false} tickLine={false} tickFormatter={h => `${h}h`} interval={2} />
+                <YAxis tick={{ fontSize: 11, fill: '#64748B' }} axisLine={false} tickLine={false} width={34} />
                 <Tooltip content={({ active, payload }) => active && payload?.length ? (
-                  <div style={{ background: 'var(--glass)', border: '1px solid var(--border)', borderRadius: 4, padding: '6px 10px', fontSize: 11 }}>
+                  <div style={{ background: 'var(--glass)', border: '1px solid var(--border)', borderRadius: 4, padding: '8px 12px', fontSize: 'var(--fs-desc)' }}>
                     <div style={{ color: 'var(--text-secondary)' }}>Hour {payload[0]?.payload?.hour}:00</div>
                     <div style={{ color: 'var(--trace)', fontWeight: 600 }}>{payload[0]?.value} flights</div>
                   </div>
@@ -275,13 +273,13 @@ export function CommandCenter({ isDemo }: { isDemo: boolean }) {
                 borderBottom: i < 4 ? '1px solid var(--border)' : 'none',
               }}>
                 <span style={{
-                  fontFamily: 'Space Grotesk', fontWeight: 700, fontSize: 11,
+                  fontFamily: 'Space Grotesk', fontWeight: 700, fontSize: 'var(--fs-meta)',
                   color: 'var(--ink)', background: a.severity === 'HIGH' ? '#EF4444' : '#F59E0B',
-                  padding: '1px 5px', borderRadius: 2, flexShrink: 0,
+                  padding: '2px 6px', borderRadius: 2, flexShrink: 0,
                 }}>{a.airport}</span>
                 <div>
-                  <div style={{ fontSize: 11, color: 'var(--text-primary)' }}>{a.condition}</div>
-                  <div style={{ fontSize: 10, color: 'var(--text-secondary)', marginTop: 1 }}>
+                  <div style={{ fontSize: 'var(--fs-body)', color: 'var(--text-primary)' }}>{a.condition}</div>
+                  <div style={{ fontSize: 'var(--fs-meta)', color: 'var(--text-secondary)', marginTop: 1 }}>
                     {a.type === 'weather' ? 'Weather' : 'Congestion'}
                   </div>
                 </div>
@@ -294,14 +292,14 @@ export function CommandCenter({ isDemo }: { isDemo: boolean }) {
       {/* High Risk Flights Table */}
       <Panel>
         <PanelHeader title="HIGH-RISK FLIGHTS" action={
-          <span style={{ fontSize: 11, color: 'var(--text-secondary)' }}>Showing top 6 by delay probability</span>
+          <span style={{ fontSize: 'var(--fs-meta)', color: 'var(--text-secondary)' }}>Showing top 6 by delay probability</span>
         } />
         <div style={{ overflowX: 'auto' }}>
-          <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 12 }}>
+          <table className="ui-table">
             <thead>
               <tr style={{ borderBottom: '1px solid var(--border)' }}>
                 {['Flight', 'Route', 'Departure', 'Delay Prob.', 'Est. Delay', 'Risk'].map(h => (
-                  <th key={h} style={{ padding: '8px 16px', textAlign: 'left', fontFamily: 'Space Grotesk', fontSize: 10, fontWeight: 600, color: 'var(--text-secondary)', letterSpacing: '0.04em' }}>{h}</th>
+                  <th key={h} className="ui-th" style={{ padding: '8px 16px' }}>{h}</th>
                 ))}
               </tr>
             </thead>
@@ -323,7 +321,7 @@ export function CommandCenter({ isDemo }: { isDemo: boolean }) {
                       <div style={{ width: 60, height: 4, background: 'var(--border)', borderRadius: 2 }}>
                         <div style={{ width: `${f.delay_probability * 100}%`, height: '100%', background: probabilityToColor(f.delay_probability), borderRadius: 2 }} />
                       </div>
-                      <span style={{ color: probabilityToColor(f.delay_probability), fontWeight: 600, fontFamily: 'Space Grotesk', fontSize: 11 }}>
+                      <span style={{ color: probabilityToColor(f.delay_probability), fontWeight: 600, fontFamily: 'Space Grotesk', fontSize: 'var(--fs-desc)' }}>
                         {formatPercent(f.delay_probability)}
                       </span>
                     </div>

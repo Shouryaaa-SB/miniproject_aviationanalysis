@@ -17,10 +17,10 @@ type SortKey = keyof ReportFlight;
 function FilterSelect({ label, value, onChange, options }: { label: string; value: string; onChange: (v: string) => void; options: string[] }) {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-      <label style={{ fontFamily: 'Space Grotesk', fontSize: 10, fontWeight: 600, color: 'var(--text-secondary)' }}>{label}</label>
+      <label style={{ fontFamily: 'Space Grotesk', fontSize: 'var(--fs-label)', fontWeight: 600, color: 'var(--text-secondary)' }}>{label}</label>
       <select value={value} onChange={e => onChange(e.target.value)} style={{
         background: 'var(--ink)', border: '1px solid var(--border)', borderRadius: 4,
-        padding: '6px 10px', fontSize: 12, color: 'var(--text-primary)',
+        padding: '6px 10px', fontSize: 'var(--fs-input)', color: 'var(--text-primary)',
         outline: 'none', fontFamily: 'Inter',
       }}>
         {options.map(o => <option key={o} value={o}>{o || 'All'}</option>)}
@@ -30,8 +30,8 @@ function FilterSelect({ label, value, onChange, options }: { label: string; valu
 }
 
 function SortIcon({ field, sortKey, sortDir }: { field: string; sortKey: string; sortDir: 'asc' | 'desc' }) {
-  if (field !== sortKey) return <span style={{ opacity: 0.2, fontSize: 10 }}>↕</span>;
-  return sortDir === 'asc' ? <ChevronUp size={12} /> : <ChevronDown size={12} />;
+  if (field !== sortKey) return <span style={{ opacity: 0.25, fontSize: 'var(--fs-meta)' }}>↕</span>;
+  return sortDir === 'asc' ? <ChevronUp size={13} /> : <ChevronDown size={13} />;
 }
 
 function exportToCSV(reports: ReportFlight[]) {
@@ -52,7 +52,7 @@ function exportToCSV(reports: ReportFlight[]) {
   const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
-  a.href = url; a.download = 'project131_report.csv'; a.click();
+  a.href = url; a.download = 'flightsense_report.csv'; a.click();
   URL.revokeObjectURL(url);
 }
 
@@ -158,7 +158,7 @@ export function OperationalReports({ isDemo }: { isDemo: boolean }) {
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = 'project131_report.csv';
+      a.download = 'flightsense_report.csv';
       a.click();
       URL.revokeObjectURL(url);
     } catch {
@@ -186,11 +186,11 @@ export function OperationalReports({ isDemo }: { isDemo: boolean }) {
 
   const thStyle = (_key: SortKey): React.CSSProperties => ({
     padding: '8px 14px', textAlign: 'left',
-    fontFamily: 'Space Grotesk', fontSize: 10, fontWeight: 600, color: 'var(--text-secondary)',
+    fontFamily: 'Space Grotesk', fontSize: 'var(--fs-table-head)', fontWeight: 600, color: 'var(--text-secondary)',
     cursor: 'pointer', userSelect: 'none', whiteSpace: 'nowrap',
   });
 
-  if (loading && !data) return <Loading />;
+  if (loading && !data) return <Loading label="Loading FlightSense operational reports..." />;
   if (error && !data) return <ErrorState message={error} onRetry={load} />;
   if (!data) return null;
 
@@ -213,7 +213,7 @@ export function OperationalReports({ isDemo }: { isDemo: boolean }) {
           { label: 'LOW RISK (PAGE)', value: formatNumber(lowCount), color: '#22C55E' },
         ].map(({ label, value, color }) => (
           <div key={label} style={{ flex: 1, background: 'var(--glass)', border: '1px solid var(--border)', borderRadius: 6, padding: '12px 16px' }}>
-            <div style={{ fontFamily: 'Space Grotesk', fontSize: 10, fontWeight: 600, color: 'var(--text-secondary)', marginBottom: 4 }}>{label}</div>
+            <div style={{ fontFamily: 'Space Grotesk', fontSize: 'var(--fs-label)', fontWeight: 600, color: 'var(--text-secondary)', marginBottom: 4 }}>{label}</div>
             <div style={{ fontFamily: 'Space Grotesk', fontSize: 22, fontWeight: 700, color }}>{value}</div>
           </div>
         ))}
@@ -223,11 +223,11 @@ export function OperationalReports({ isDemo }: { isDemo: boolean }) {
       <Panel style={{ padding: 16 }}>
         <div style={{ display: 'flex', gap: 12, alignItems: 'flex-end', flexWrap: 'wrap' }}>
           <div style={{ flex: 2, minWidth: 160 }}>
-            <label style={{ fontFamily: 'Space Grotesk', fontSize: 10, fontWeight: 600, color: 'var(--text-secondary)', display: 'block', marginBottom: 4 }}>SEARCH</label>
+            <label style={{ fontFamily: 'Space Grotesk', fontSize: 'var(--fs-label)', fontWeight: 600, color: 'var(--text-secondary)', display: 'block', marginBottom: 4 }}>SEARCH</label>
             <div style={{ position: 'relative' }}>
-              <Search size={13} color="var(--text-secondary)" style={{ position: 'absolute', left: 8, top: 8 }} />
+              <Search size={14} color="var(--text-secondary)" style={{ position: 'absolute', left: 9, top: 10 }} />
               <input value={search} onChange={e => { setSearch(e.target.value); setPage(1); }} placeholder="Flight number, carrier, airport..."
-                style={{ background: 'var(--ink)', border: '1px solid var(--border)', borderRadius: 4, padding: '6px 10px 6px 28px', fontSize: 12, color: 'var(--text-primary)', outline: 'none', width: '100%', fontFamily: 'Inter' }} />
+                style={{ background: 'var(--ink)', border: '1px solid var(--border)', borderRadius: 4, padding: '6px 10px 6px 30px', fontSize: 'var(--fs-input)', color: 'var(--text-primary)', outline: 'none', width: '100%', boxSizing: 'border-box', fontFamily: 'Inter' }} />
             </div>
           </div>
           <FilterSelect label="AIRLINE" value={airline} onChange={v => { setAirline(v); setPage(1); }} options={airlineOptions} />
@@ -236,10 +236,10 @@ export function OperationalReports({ isDemo }: { isDemo: boolean }) {
           <button onClick={handleExport} style={{
             display: 'flex', alignItems: 'center', gap: 6,
             background: 'var(--glass)', border: '1px solid var(--border)',
-            borderRadius: 4, padding: '6px 14px', cursor: 'pointer',
-            fontFamily: 'Space Grotesk', fontSize: 12, fontWeight: 600, color: 'var(--trace)',
+            borderRadius: 4, padding: '7px 14px', cursor: 'pointer',
+            fontFamily: 'Space Grotesk', fontSize: 'var(--fs-body)', fontWeight: 600, color: 'var(--trace)',
           }}>
-            <Download size={13} /> Export CSV
+            <Download size={14} /> Export CSV
           </button>
           {isDemo && <span className="demo-badge">DEMO DATA</span>}
         </div>
@@ -249,10 +249,10 @@ export function OperationalReports({ isDemo }: { isDemo: boolean }) {
       <Panel>
         <PanelHeader
           title={`FLIGHT DELAY PREDICTIONS (${formatNumber(rowsToRender.length)} shown of ${formatNumber(totalMatches)})`}
-          action={loading ? <span style={{ fontSize: 11, color: 'var(--text-secondary)' }}>Updating...</span> : undefined}
+          action={loading ? <span style={{ fontSize: 'var(--fs-meta)', color: 'var(--text-secondary)' }}>Updating...</span> : undefined}
         />
         <div style={{ overflowX: 'auto' }}>
-          <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 12 }}>
+          <table className="ui-table">
             <thead>
               <tr style={{ borderBottom: '1px solid var(--border)' }}>
                 {([
@@ -271,7 +271,7 @@ export function OperationalReports({ isDemo }: { isDemo: boolean }) {
                     </span>
                   </th>
                 ))}
-                <th style={{ padding: '8px 14px', fontFamily: 'Space Grotesk', fontSize: 10, color: 'var(--text-secondary)' }}>Factors</th>
+                <th style={{ padding: '8px 14px', textAlign: 'left', fontFamily: 'Space Grotesk', fontSize: 'var(--fs-table-head)', fontWeight: 600, color: 'var(--text-secondary)' }}>Factors</th>
               </tr>
             </thead>
             <tbody>
@@ -291,7 +291,7 @@ export function OperationalReports({ isDemo }: { isDemo: boolean }) {
                       <div style={{ width: 48, height: 3, background: 'var(--border)', borderRadius: 2 }}>
                         <div style={{ width: `${Math.min(100, r.delay_probability * 100)}%`, height: '100%', background: probabilityToColor(r.delay_probability), borderRadius: 2 }} />
                       </div>
-                      <span style={{ fontFamily: 'Space Grotesk', fontWeight: 600, fontSize: 11, color: probabilityToColor(r.delay_probability) }}>
+                      <span style={{ fontFamily: 'Space Grotesk', fontWeight: 600, fontSize: 'var(--fs-desc)', color: probabilityToColor(r.delay_probability) }}>
                         {formatPercent(r.delay_probability)}
                       </span>
                     </div>
@@ -300,15 +300,15 @@ export function OperationalReports({ isDemo }: { isDemo: boolean }) {
                     {formatSignedDelay(r.predicted_delay_minutes)}
                   </td>
                   <td style={{ padding: '9px 14px' }}><RiskBadge level={r.risk_level} /></td>
-                  <td style={{ padding: '9px 14px', maxWidth: 220 }}>
-                    <div style={{ fontSize: 11, color: 'var(--text-secondary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                  <td style={{ padding: '9px 14px', maxWidth: 260 }}>
+                    <div style={{ fontSize: 'var(--fs-desc)', color: 'var(--text-secondary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                       {r.major_risk_factors.join(', ') || '—'}
                     </div>
                   </td>
                 </tr>
               ))}
               {rowsToRender.length === 0 && (
-                <tr><td colSpan={9} style={{ padding: 32, textAlign: 'center', color: 'var(--text-secondary)' }}>No records match your filters.</td></tr>
+                <tr><td colSpan={9} style={{ padding: 32, textAlign: 'center', color: 'var(--text-secondary)' }}>No FlightSense flight records match your filters.</td></tr>
               )}
             </tbody>
           </table>
@@ -316,7 +316,7 @@ export function OperationalReports({ isDemo }: { isDemo: boolean }) {
         {!isDemo && totalPages > 1 && (
           <div style={{
             display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-            padding: '10px 16px', borderTop: '1px solid var(--border)', fontSize: 12, color: 'var(--text-secondary)',
+            padding: '10px 16px', borderTop: '1px solid var(--border)', fontSize: 'var(--fs-desc)', color: 'var(--text-secondary)',
           }}>
             <span>Page {page} of {totalPages} ({formatNumber(totalMatches)} total flights)</span>
             <div style={{ display: 'flex', gap: 8 }}>
@@ -325,7 +325,7 @@ export function OperationalReports({ isDemo }: { isDemo: boolean }) {
                 onClick={() => setPage(p => Math.max(1, p - 1))}
                 style={{
                   background: 'var(--ink)', border: '1px solid var(--border)', borderRadius: 4,
-                  padding: '4px 10px', fontSize: 11, fontFamily: 'Space Grotesk', fontWeight: 600,
+                  padding: '5px 12px', fontSize: 'var(--fs-label)', fontFamily: 'Space Grotesk', fontWeight: 600,
                   color: page <= 1 ? 'var(--slate)' : 'var(--text-primary)', cursor: page <= 1 ? 'not-allowed' : 'pointer',
                 }}
               >
@@ -336,7 +336,7 @@ export function OperationalReports({ isDemo }: { isDemo: boolean }) {
                 onClick={() => setPage(p => Math.min(totalPages, p + 1))}
                 style={{
                   background: 'var(--ink)', border: '1px solid var(--border)', borderRadius: 4,
-                  padding: '4px 10px', fontSize: 11, fontFamily: 'Space Grotesk', fontWeight: 600,
+                  padding: '5px 12px', fontSize: 'var(--fs-label)', fontFamily: 'Space Grotesk', fontWeight: 600,
                   color: page >= totalPages ? 'var(--slate)' : 'var(--text-primary)', cursor: page >= totalPages ? 'not-allowed' : 'pointer',
                 }}
               >
@@ -351,11 +351,11 @@ export function OperationalReports({ isDemo }: { isDemo: boolean }) {
       <Panel>
         <PanelHeader title="AIRPORT RISK SUMMARY" />
         <div style={{ overflowX: 'auto' }}>
-          <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 12 }}>
+          <table className="ui-table">
             <thead>
               <tr style={{ borderBottom: '1px solid var(--border)' }}>
                 {['Airport', 'High Risk', 'Moderate Risk', 'Low Risk', 'Total', 'Risk Profile'].map(h => (
-                  <th key={h} style={{ padding: '8px 16px', textAlign: 'left', fontFamily: 'Space Grotesk', fontSize: 10, fontWeight: 600, color: 'var(--text-secondary)' }}>{h}</th>
+                  <th key={h} className="ui-th" style={{ padding: '8px 16px' }}>{h}</th>
                 ))}
               </tr>
             </thead>

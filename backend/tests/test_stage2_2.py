@@ -24,41 +24,52 @@ import numpy as np
 PROCESSED_DIR = BACKEND_DIR / "data" / "processed"
 
 from src.preprocessing.leakage_guard import LEAKAGE_COLUMNS
+from conftest import require_dataset_files
 
 
 @pytest.fixture(scope="module")
-def split_data():
-    """Loads all three split parquets and the source completed flights parquet."""
+def completed_flights_data():
+    """Loads completed_flights.parquet, which is required at runtime."""
     completed_path = PROCESSED_DIR / "completed_flights.parquet"
+    assert completed_path.exists(), f"Missing {completed_path}"
+    completed_df = pd.read_parquet(completed_path)
+    return {
+        "completed": completed_df,
+        "completed_path": completed_path,
+    }
+
+
+@pytest.fixture(scope="module")
+def split_data(completed_flights_data):
+    """Loads all three split parquets alongside completed_flights.parquet when splits exist."""
     train_path = PROCESSED_DIR / "train.parquet"
     val_path = PROCESSED_DIR / "val.parquet"
     test_path = PROCESSED_DIR / "test.parquet"
 
-    assert completed_path.exists(), f"Missing {completed_path}"
-    assert train_path.exists(), f"Missing {train_path}"
-    assert val_path.exists(), f"Missing {val_path}"
-    assert test_path.exists(), f"Missing {test_path}"
+    require_dataset_files(
+        [train_path, val_path, test_path],
+        "Excluded Stage 2.2 chronological split dataset(s) unavailable",
+    )
 
     train_df = pd.read_parquet(train_path)
     val_df = pd.read_parquet(val_path)
     test_df = pd.read_parquet(test_path)
-    completed_df = pd.read_parquet(completed_path)
 
     return {
-        "completed": completed_df,
+        "completed": completed_flights_data["completed"],
         "train": train_df,
         "val": val_df,
         "test": test_df,
-        "completed_path": completed_path,
+        "completed_path": completed_flights_data["completed_path"],
         "train_path": train_path,
         "val_path": val_path,
         "test_path": test_path,
     }
 
 
-def test_completed_flights_unmodified(split_data):
+def test_completed_flights_unmodified(completed_flights_data):
     """Verify source completed_flights.parquet has exactly 5,714,008 rows."""
-    completed = split_data["completed"]
+    completed = completed_flights_data["completed"]
     assert len(completed) == 5714008, f"completed_flights modified! Expected 5,714,008 rows, got {len(completed):,}"
 
 
