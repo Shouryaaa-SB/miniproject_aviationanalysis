@@ -3,8 +3,9 @@ https://miniproject-aviationanalysis-frontend.onrender.com/
 # Project 131 — Predictive Aviation Analytics & Flight Delay Mitigation Engine
 
 
-**Team 19 — Team Vortex | B.Tech (CS AIML), GLA University, Mathura**  
-**Status:** Completed End-to-End Application (Stage 3.2 Verified)
+**Team 19 — Team Vortex | B.Tech (CS AIML), GLA University, Mathura** 
+**Team 19 — Members Name: Shourya Bansal,Piyush Yadav,Shivam Khandelwal,Shraddha Sharma** 
+**Status:** Completed End-to-End Application
 
 Project 131 is a full-stack aviation analytics and machine learning web application that predicts U.S. domestic commercial flight arrival delay risk (`> 15` minutes) and expected arrival delay duration (in minutes) using strictly **pre-departure** schedule, route kinematics, airport congestion, and leakage-safe historical statistics.
 
