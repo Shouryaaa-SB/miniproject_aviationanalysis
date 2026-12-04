@@ -1,0 +1,42 @@
+{
+  "project": "FlightSense",
+  "note": "Standalone sample test scenarios for contributor reference; not loaded by the ML backend.",
+  "scenarios": [
+    {
+      "label": "Morning Hub Departure",
+      "airline": "AA",
+      "origin": "ATL",
+      "destination": "ORD",
+      "departure_hour": 8,
+      "day_of_week": 1,
+      "month": 6
+    },
+    {
+      "label": "Evening Peak Transcontinental",
+      "airline": "UA",
+      "origin": "ORD",
+      "destination": "SFO",
+      "departure_hour": 18,
+      "day_of_week": 5,
+      "month": 11
+    },
+    {
+      "label": "Midday Coast-to-Coast",
+      "airline": "DL",
+      "origin": "JFK",
+      "destination": "LAX",
+      "departure_hour": 13,
+      "day_of_week": 3,
+      "month": 4
+    },
+    {
+      "label": "Late Night Regional",
+      "airline": "WN",
+      "origin": "DEN",
+      "destination": "PHX",
+      "departure_hour": 22,
+      "day_of_week": 7,
+      "month": 9
+    }
+  ]
+}
