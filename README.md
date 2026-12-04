@@ -1,11 +1,4 @@
-# FlightSense — AI-Powered Aviation Intelligence Platform
 
-> **Predict Smarter. Fly Better.**
-
-- **Live Frontend URL:** https://miniproject-aviationanalysis-frontend.onrender.com/
-- **Team 19 — Team Vortex:** B.Tech (CS AIML), GLA University, Mathura
-- **Team 19 — Members Name:** Shourya Bansal, Piyush Yadav, Shivam Khandelwal, Shraddha Sharma
-- **Status:** Completed End-to-End Application
 
 **FlightSense** is an **AI-Powered Aviation Intelligence Platform** that predicts flight delays, analyzes airport congestion, provides explainable AI insights, and supports aviation operational decisions. Built as a full-stack aviation analytics and machine learning web application, it estimates U.S. domestic commercial flight arrival delay risk (`> 15` minutes) and expected arrival delay duration (in minutes) using strictly **pre-departure** schedule, route kinematics, airport congestion, and leakage-safe historical statistics.
 
